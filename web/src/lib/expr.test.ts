@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, machineStages, parse, substitute, toTex, type Expr } from "./expr";
+import { compile, evaluate, machineStages, parse, parseOrThrow, substitute, toTex, type Expr } from "./expr";
 
 const p = (s: string): Expr => {
   const r = parse(s);
@@ -19,11 +19,20 @@ describe("parse + toTex", () => {
     ["1/(x+1)", "\\frac{1}{x + 1}"],
     ["x - (x - 1)", "x - \\left(x - 1\\right)"],
     ["0,5x", "0.5x"],
+    ["sin(x)", "\\sin\\left(x\\right)"],
+    ["2sin(x)", "2\\sin\\left(x\\right)"],
+    ["sqrt(x+1)", "\\sqrt{x + 1}"],
+    ["exp(-x)", "e^{-x}"],
+    ["2pi x", "2\\pi x"],
+    ["abs(x)^2", "{\\left|x\\right|}^{2}"],
   ])("%s -> %s", (src, expected) => {
     expect(tex(p(src))).toBe(expected);
   });
-  it.each(["2*", "y + 1", "(x + 1", "x )", "2 $ 3"])("rejects %j", (src) => {
+  it.each(["2*", "y + 1", "(x + 1", "x )", "2 $ 3", "sin x"])("rejects %j", (src) => {
     expect(parse(src).ok).toBe(false);
+  });
+  it("parseOrThrow names the bad expression", () => {
+    expect(() => parseOrThrow("2*")).toThrow(/invalid expression "2\*"/);
   });
 });
 
@@ -95,6 +104,39 @@ describe("evaluate", () => {
   });
   it("division by zero is undefined", () => {
     expect(steps("1/x", 0).ok).toBe(false);
+  });
+});
+
+describe("compile", () => {
+  it.each([
+    ["x^3 - 3x", 2, 2],
+    ["sin(x)", Math.PI / 2, 1],
+    ["2pi x", 1, 2 * Math.PI],
+    ["sqrt(x) + ln(x)", 1, 1],
+    ["-x^2", 3, -9],
+  ])("%s at %d", (src, x, expected) => {
+    expect(compile(p(src))(x)).toBeCloseTo(expected);
+  });
+  it("NaN outside the domain", () => {
+    expect(compile(p("sqrt(x)"))(-1)).toBeNaN();
+    expect(compile(p("ln(x)"))(0)).toBeNaN();
+  });
+});
+
+describe("evaluate with functions", () => {
+  it("applies functions before powers and products", () => {
+    const ev = evaluate(substitute(p("2sqrt(x)"), 9));
+
+    expect(ev.steps.map((s) => [s.kind, tex(s.expr)])).toEqual([
+      ["fn", "2 \\times 3"],
+      ["mul", "6"],
+    ]);
+  });
+  it("rounds long decimals to 4 places for display", () => {
+    expect(tex(evaluate(substitute(p("sin(x)"), 1)).steps[0].expr)).toBe("0.8415");
+  });
+  it("ln of a negative number is undefined", () => {
+    expect(evaluate(substitute(p("ln(x)"), -1)).ok).toBe(false);
   });
 });
 

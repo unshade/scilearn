@@ -21,17 +21,26 @@ Before finishing: `web:test`, `web:check`, `web:e2e` (add/adjust a spec in `web/
 - Frontmatter: `title`, `summary`, `domain`, `tags`, `prerequisites` (ids, no cycles), `draft`.
 - Obsidian syntax: `[[id]]` / `[[id|text]]`, callouts `> [!definition] Title` (`theorem`, `property`, `proof`, `example`, `note`, `tip`, `warning`, `intuition`; `[!proof]-` folds), `$…$` inline. Display math: `$$` on its own line before and after (a one-line `$$…$$` renders inline).
 - Exercises need no import: `<Quiz>` + `<Choice correct>` + `<Explanation>`, `<NumericAnswer answer={…} tolerance={…} unit="…">`. Leave blank lines between JSX blocks and Markdown paragraphs.
-- Widgets are imported and hydrated: `import X from "../../../widgets/X"` then `<X client:visible />`. Existing: `DerivativeExplorer`, `TangentChallenge`, `VectorAddition`, `Projectile3D`, `FunctionMachine expr="…" value={…}`.
-- Formula animations: build on `components/MorphTex.tsx` (tag pieces with `\htmlClass{k-<key>}`); for "plug a value into f(x)" use `lib/expr.ts` + `FunctionMachine`. Check animations with frozen frames (pause `document.getAnimations()` at set times), not plain screenshots.
+- Widgets are imported and hydrated: `import X from "../../../widgets/X"` then `<X client:visible … />`. Catalogue (all props optional unless noted):
+  - `FunctionMachine expr="x^2 + 2x" value={3} name="f"` — x enters f, a value replaces x, step-by-step evaluation.
+  - `DerivativeExplorer functions={["x^2", "sin(x)"]} x={[-3, 3]} y={[-3, 5]} a={1} h={1.5}` — secant → tangent.
+  - `TangentChallenge slope={2}` (required) `expr="x^2" tolerance={0.15} start={-1.5} x y` — drag to the slope.
+  - `VectorAddition u={[3, 1]} v={[1, 2]} x y` — parallelogram rule.
+  - `Projectile3D speed angle gravity`, exercise: `fixedSpeed={15} target={20} tolerance={1}`.
 - A new domain (subject) = entry in `web/src/lib/domains.ts` + `domain.<id>` string in `web/src/i18n/ui.ts`.
 
-## Web code (ADR 0006, 0009)
+## Web code (ADR 0006, 0009, 0014, 0015)
 - Static site: no server code, no user state in v0 (no fetch to the API, no localStorage).
-- Widgets in `web/src/widgets/`, shared UI in `web/src/components/`. Maths/physics logic goes in `web/src/lib` as pure functions **with a vitest test**, never only inside a component.
-- Every UI string goes through `useTranslations` (`web/src/i18n/ui.ts`); no hard-coded French in components.
+- **Layers** (ADR 0015): `lib/` pure logic with tests → `components/ui/` shadcn → `components/widget/` kit (`WidgetFrame`, `Readout`, `Feedback`, `useChallenge`, `useLocale`, `Slider`, `Tex`, `MorphTex`) → `components/plot/` (`Plot2D`, `useCurvePoint`, `palette`) / `components/three/` (`Scene3D`) → `widgets/` compositions → MDX content.
+- `web/src/architecture.test.ts` enforces the layering; if it fails, fix the design, do not loosen the test without an ADR.
+- **Reuse before writing**: a new concept configures existing widgets through props; a new widget is built from the kits (never copy another widget's code). If two widgets need the same thing, move it into a kit.
+- Widget props are data, not code: functions as lib/expr strings (`expr="x^2 + 1"`, numbers, x, pi, + - * / ^, sin cos tan exp ln sqrt abs), ranges `x={[a, b]}`, initial values, exercise targets; parse with `parseOrThrow`. Defaults make the widget a good demo.
+- Maths/physics logic goes in `web/src/lib` as pure functions **with a vitest test**, never only inside a component.
+- Every UI string goes through `useLocale(lang)` / `useTranslations`; no hard-coded French or number formatting in components. Colours by role from `plot/palette`.
 - UI controls are shadcn/ui (ADR 0014): React widgets import `@/components/ui/*`; Astro components use `buttonVariants()` / `inputClassName`. Never hand-style buttons, inputs, sliders or selects; add missing ones with `pnpm dlx shadcn@latest add <name>` (check the diff). Neutral theme: no accent colour in the UI.
-- Layout is Obsidian-like and light only: icon ribbon + file explorer (`components/Sidebar.astro`), notes in the centre, graph view full-bleed (`<Base wide>`). Colours live in `styles/app.css` variables.
-- Keep phones in mind: `client:visible`, `frameloop="demand"` for idle 3D, layout computed at build time.
+- Layout is Obsidian-like and light only: icon ribbon + file explorer (`components/Sidebar.astro`), notes in the centre, graph view full-bleed (`<Base wide>`).
+- Formula animations: `components/widget/MorphTex.tsx` (tag pieces with `\htmlClass{k-<key>}`); "plug a value into f(x)": `FunctionMachine`. Check animations with frozen frames (pause `document.getAnimations()` at set times), not plain screenshots.
+- Keep phones in mind: `client:visible`, `Scene3D` idles with `frameloop="demand"`, layout computed at build time.
 
 ## Go (ADR 0001–0005)
 - Flow controller (`internal/api/<res>`) → service → repository (interface + GORM impl in one package); `internal/app` is the only wiring point; constructor-injected interfaces, no globals/`init()`.

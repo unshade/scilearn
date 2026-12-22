@@ -2,12 +2,13 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import MorphTex from "../components/MorphTex";
-import Tex from "../components/Tex";
-import { useTranslations, type UIKey } from "../i18n/ui";
-import { parseNumber } from "../lib/answers";
-import { fmt } from "../lib/calculus";
-import { machineStages, parse, type StageKind } from "../lib/expr";
+import MorphTex from "@/components/widget/MorphTex";
+import Tex from "@/components/widget/Tex";
+import { useLocale } from "@/components/widget/useLocale";
+import WidgetFrame from "@/components/widget/WidgetFrame";
+import type { UIKey } from "@/i18n/ui";
+import { parseNumber } from "@/lib/answers";
+import { machineStages, parse, type StageKind } from "@/lib/expr";
 
 interface Props {
   /** The function, e.g. "x^2 + 2x" (numbers, x, + - * / ^, parentheses). */
@@ -23,6 +24,7 @@ const captionKey: Record<StageKind, UIKey> = {
   enter: "machine.enter",
   substitute: "machine.substitute",
   paren: "machine.paren",
+  fn: "machine.fn",
   pow: "machine.pow",
   neg: "machine.neg",
   mul: "machine.mul",
@@ -32,16 +34,15 @@ const captionKey: Record<StageKind, UIKey> = {
 };
 
 /** "x goes into the machine f": substitution of a value, then step-by-step evaluation. */
-export default function FunctionMachine({ expr, value = 3, name = "f", lang = "fr" }: Props) {
-  const t = useTranslations(lang);
+export default function FunctionMachine({ expr, value = 3, name = "f", lang }: Props) {
+  const { t, num, decimal } = useLocale(lang);
   const parsed = useMemo(() => parse(expr), [expr]);
   const [x, setX] = useState(value);
-  const [input, setInput] = useState(fmt(value, lang, 4));
+  const [input, setInput] = useState(num(value, 4));
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const inputId = useId();
-  const decimal = new Intl.NumberFormat(lang).format(1.5).includes(",") ? "," : ".";
   const stages = useMemo(() => (parsed.ok ? machineStages(parsed.expr, x, name, decimal) : []), [parsed, x, name, decimal]);
   const last = stages.length - 1;
 
@@ -59,8 +60,8 @@ export default function FunctionMachine({ expr, value = 3, name = "f", lang = "f
   const stage = stages[step];
   const caption = t(captionKey[stage.kind])
     .replaceAll("{f}", name)
-    .replaceAll("{x}", fmt(x, lang, 4))
-    .replaceAll("{y}", stage.output === undefined ? "" : fmt(stage.output, lang, 4));
+    .replaceAll("{x}", num(x, 4))
+    .replaceAll("{y}", stage.output === undefined ? "" : num(stage.output, 4));
 
   const restart = () => {
     setPlaying(false);
@@ -77,17 +78,17 @@ export default function FunctionMachine({ expr, value = 3, name = "f", lang = "f
   };
 
   return (
-    <figure className="widget machine">
+    <WidgetFrame className="machine">
       <div className="machine-track" data-stage={stage.kind}>
         <span className={`machine-chip machine-input at-${stage.chip}`} key={String(stage.chipValue)}>
-          {stage.chipValue === "x" ? <Tex>x</Tex> : fmt(stage.chipValue, lang, 4)}
+          {stage.chipValue === "x" ? <Tex>x</Tex> : num(stage.chipValue, 4)}
         </span>
         <div ref={boxRef} className={`machine-box${stage.chip === "inside" ? " busy" : ""}`} aria-hidden="true">
           <Tex>{name}</Tex>
         </div>
         {stage.output !== undefined && (
           <span className="machine-chip machine-output" data-testid="machine-output">
-            {fmt(stage.output, lang, 4)}
+            {num(stage.output, 4)}
           </span>
         )}
       </div>
@@ -133,6 +134,6 @@ export default function FunctionMachine({ expr, value = 3, name = "f", lang = "f
           {step + 1} / {stages.length}
         </span>
       </div>
-    </figure>
+    </WidgetFrame>
   );
 }

@@ -160,8 +160,7 @@ details.callout > summary { cursor: pointer; }
 .graph-overlay h1 { font-size: 1.1rem; margin: 0; }
 .graph-overlay p { font-size: 0.85rem; margin: 4px 0 8px; }
 .graph-search {
-  position: absolute; top: 16px; right: 20px; z-index: 2; width: min(16rem, 45vw);
-  font: inherit; font-size: 0.9rem; padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--background);
+  position: absolute; top: 16px; right: 20px; z-index: 2; width: min(16rem, 45vw); background: var(--background);
 }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--muted-foreground); }
 .legend li { display: flex; align-items: center; gap: 6px; }

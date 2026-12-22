@@ -60,6 +60,7 @@ const fr = {
   "machine.enter": "x entre dans la machine. La formule dit ce que {f} fait à x.",
   "machine.substitute": "Prenons x = {x} : partout où il y a x, on écrit {x}.",
   "machine.paren": "On calcule d'abord ce qui est entre parenthèses.",
+  "machine.fn": "On applique les fonctions (sin, racine…).",
   "machine.pow": "On calcule les puissances.",
   "machine.neg": "On applique les signes moins.",
   "machine.mul": "On calcule les multiplications et les divisions.",
