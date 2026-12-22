@@ -1,0 +1,2 @@
+# Trivy findings accepted temporarily (CI image scan). One CVE per line, always with an
+# expiry (`CVE-XXXX-YYYY exp:YYYY-MM-DD`) and a comment explaining why; never permanent.
