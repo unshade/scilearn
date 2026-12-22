@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Runs the Taskfile with the task version pinned in tools/go.mod.
+set -euo pipefail
+cd "$(dirname "$0")/../tools"
+CGO_ENABLED=0 exec go tool task --dir .. "$@"

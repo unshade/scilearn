@@ -1,0 +1,68 @@
+---
+title: Dérivée
+summary: La pente de la tangente à une courbe, ou le taux de variation instantané d'une fonction.
+domain: math
+tags: [analyse]
+prerequisites: [fonction, limite]
+---
+
+Entre deux points d'une courbe, la pente de la droite qui les relie (la **sécante**) mesure la
+variation *moyenne* de la fonction. En rapprochant les deux points, on obtient la variation
+**instantanée** : la dérivée.
+
+> [!definition] Nombre dérivé
+> $f$ est dérivable en $a$ si le taux d'accroissement admet une [[limite]] finie quand $h \to 0$ :
+> $$f'(a) = \lim_{h \to 0} \frac{f(a + h) - f(a)}{h}$$
+> La droite passant par $(a, f(a))$ de pente $f'(a)$ est la **tangente** à la courbe en $a$.
+
+## À vous de jouer
+
+Déplacez le point bleu sur la courbe, puis réduisez $h$ : la sécante (orange) se confond avec la
+tangente (verte), et sa pente avec $f'(a)$.
+
+import DerivativeExplorer from "../../../widgets/DerivativeExplorer";
+
+<DerivativeExplorer client:visible />
+
+## Dérivées usuelles
+
+> [!theorem] Dérivées de référence
+> | $f(x)$ | $f'(x)$ |
+> | --- | --- |
+> | $c$ (constante) | $0$ |
+> | $x^n$ | $n x^{n-1}$ |
+> | $\sin x$ | $\cos x$ |
+> | $\cos x$ | $-\sin x$ |
+> | $e^x$ | $e^x$ |
+
+> [!proof]- Démonstration pour $f(x) = x^2$
+> $$\frac{(a + h)^2 - a^2}{h} = \frac{2ah + h^2}{h} = 2a + h \xrightarrow[h \to 0]{} 2a$$
+
+> [!property] Linéarité
+> $(f + g)' = f' + g'$ et $(k f)' = k f'$ pour toute constante $k$.
+
+En physique, la dérivée de la position par rapport au temps est la [[vitesse]].
+
+## Exercices
+
+<Quiz>
+  Quelle est la pente de la tangente à la courbe de $f(x) = x^2$ au point d'abscisse $3$ ?
+
+  <Choice>$3$</Choice>
+  <Choice correct>$6$</Choice>
+  <Choice>$9$</Choice>
+
+  <Explanation>$f'(x) = 2x$, donc $f'(3) = 6$. ($9 = f(3)$ est l'image, pas la pente.)</Explanation>
+</Quiz>
+
+<NumericAnswer answer={-3}>
+  Soit $f(x) = x^3 - 3x$. Calculez $f'(0)$.
+
+  <Explanation>$f'(x) = 3x^2 - 3$, donc $f'(0) = -3$.</Explanation>
+</NumericAnswer>
+
+Placez le point de la courbe $y = x^2$ où la tangente a une pente égale à $2$ :
+
+import TangentChallenge from "../../../widgets/TangentChallenge";
+
+<TangentChallenge client:visible slope={2} />

@@ -1,0 +1,29 @@
+---
+title: Vitesse
+summary: La dérivée de la position par rapport au temps ; un vecteur qui dit où et à quelle allure on va.
+domain: physics
+tags: [cinématique, mécanique]
+prerequisites: [derivee, vecteur]
+---
+
+Un compteur de voiture affiche une vitesse **instantanée**. Pourtant, mesurer une vitesse, c'est
+diviser une distance par une durée… sur une durée nulle ? C'est exactement le problème que
+résout la [[derivee]].
+
+> [!definition] Vitesse moyenne et instantanée
+> Pour une position $x(t)$, la vitesse moyenne entre $t$ et $t + \Delta t$ vaut
+> $\dfrac{x(t + \Delta t) - x(t)}{\Delta t}$. La vitesse instantanée est sa limite :
+> $$v(t) = \lim_{\Delta t \to 0} \frac{x(t + \Delta t) - x(t)}{\Delta t} = \frac{\mathrm{d}x}{\mathrm{d}t}$$
+
+> [!note] Vecteur vitesse
+> Dans le plan, la position est un [[vecteur]] $\vec{OM}(t) = (x(t)\,;\,y(t))$ et
+> $\vec v = \left(\dfrac{\mathrm{d}x}{\mathrm{d}t}\,;\,\dfrac{\mathrm{d}y}{\mathrm{d}t}\right)$.
+> Il est tangent à la trajectoire ; sa norme est la vitesse « du compteur ».
+
+## Exercices
+
+<NumericAnswer answer={14} tolerance={0.01} unit="m/s">
+  Un objet a pour position $x(t) = 3t^2 + 2t$ (en mètres, $t$ en secondes). Quelle est sa vitesse à $t = 2\ \text{s}$ ?
+
+  <Explanation>$v(t) = x'(t) = 6t + 2$, donc $v(2) = 14\ \text{m/s}$.</Explanation>
+</NumericAnswer>

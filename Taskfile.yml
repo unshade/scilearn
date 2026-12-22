@@ -1,0 +1,142 @@
+version: "3"
+
+vars:
+  # Go-based tooling is pinned in tools/go.mod (`tool` directives).
+  GO_TOOL: CGO_ENABLED=0 go tool -modfile={{.ROOT_DIR}}/tools/go.mod
+  KIND_CLUSTER: scilearn
+  # every package except generated mocks and test helpers
+  COVERPKG:
+    sh: cd api && go list ./... | grep -vE '/(mocks|testutil)' | paste -sd, -
+  COVER_DIR: "{{.ROOT_DIR}}/coverage"
+
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+
+  # ---- cluster / dev loop
+  cluster:up:
+    desc: Create kind cluster with local registry
+    cmds:
+      - ./scripts/kind-with-registry.sh
+  cluster:down:
+    desc: Delete kind cluster
+    dir: api
+    cmds:
+      - "{{.GO_TOOL}} kind delete cluster --name {{.KIND_CLUSTER}}"
+  dev:
+    desc: Start Tilt
+    cmds: [tilt up --port 10351]
+  dev:down:
+    desc: Stop Tilt and remove resources
+    cmds: [tilt down --port 10351]
+
+  # ---- kustomize
+  k8s:render:
+    desc: "Render overlay (usage: task k8s:render ENV=dev)"
+    vars: { ENV: '{{.ENV | default "dev"}}' }
+    cmds:
+      - kubectl kustomize deploy/k8s/overlays/{{.ENV}}
+  k8s:validate:
+    desc: Render all overlays
+    cmds:
+      - for: [dev]
+        cmd: kubectl kustomize deploy/k8s/overlays/{{.ITEM}} > /dev/null
+
+  # ---- go
+  api:run:
+    desc: Run API locally (SCILEARN_DATABASE_URL, default localhost:5432)
+    dir: api
+    cmds: [go run . serve]
+  lint:
+    desc: Lint Go code
+    dir: api
+    cmds: ["{{.GO_TOOL}} golangci-lint run ./..."]
+  fmt:
+    desc: Format Go code
+    dir: api
+    cmds: ["{{.GO_TOOL}} golangci-lint fmt ./..."]
+
+  test:unit:
+    desc: Unit tests (no build tags)
+    dir: api
+    cmds:
+      - mkdir -p {{.COVER_DIR}}
+      - go test -race -covermode=atomic -coverpkg={{.COVERPKG}} -coverprofile={{.COVER_DIR}}/unit.out ./...
+  test:integration:
+    desc: Integration tests (-tags=integration, needs Docker)
+    dir: api
+    cmds:
+      - mkdir -p {{.COVER_DIR}}
+      - go test -tags=integration -run TestIntegration -covermode=atomic -coverpkg={{.COVERPKG}} -coverprofile={{.COVER_DIR}}/integration.out ./...
+  test:cover:
+    desc: Run both suites and merge coverage
+    cmds:
+      - task: test:unit
+      - task: test:integration
+      - task: cover:merge
+  cover:merge:
+    desc: Merge unit + integration profiles into coverage/merged.out
+    dir: api
+    cmds:
+      - "{{.GO_TOOL}} gocovmerge {{.COVER_DIR}}/unit.out {{.COVER_DIR}}/integration.out > {{.COVER_DIR}}/merged.out"
+      - go tool cover -func={{.COVER_DIR}}/merged.out | tail -1
+
+  generate:
+    desc: Run go generate (mockgen)
+    dir: api
+    cmds: [go generate ./...]
+
+  # ---- database (goose)
+  db:new:
+    desc: "New migration (usage: task db:new -- add_lifts)"
+    dir: api/internal/database/migrations
+    cmds: ["{{.GO_TOOL}} goose create {{.CLI_ARGS}} sql"]
+  db:migrate:
+    desc: "Run migrations: task db:migrate -- up|down|status"
+    dir: api
+    cmds: ["go run . migrate {{.CLI_ARGS}}"]
+
+
+  # ---- web
+  web:install:
+    desc: Install web deps
+    dir: web
+    cmds: [pnpm install]
+  web:dev:
+    desc: Astro dev server (http://localhost:4321)
+    dir: web
+    cmds: [pnpm dev]
+  web:test:
+    desc: Unit tests of the web lib (vitest)
+    dir: web
+    cmds: [pnpm test]
+  web:check:
+    desc: Typecheck + build web (the build validates every concept and the graph)
+    dir: web
+    cmds: [pnpm typecheck, pnpm build]
+  concept:new:
+    desc: "New concept skeleton: task concept:new -- <id> [lang=fr]"
+    cmds: ["./scripts/new-concept.sh {{.CLI_ARGS}}"]
+
+# ---- images / release
+  images:build:
+    desc: Build both images locally (hardened, distroless)
+    cmds:
+      - docker build -t scilearn-api:local api
+      - docker build -t scilearn-web:local web
+  release:dry:
+    desc: Show the next version and notes release-it would produce (nothing is pushed)
+    cmds:
+      - npm ci --ignore-scripts
+      - GITHUB_TOKEN="$(gh auth token)" npx release-it --dry-run --ci --no-git.requireBranch --no-git.requireUpstream --no-git.requireCleanWorkingDir
+
+  ci:
+    desc: What CI runs (minus Docker-dependent steps)
+    cmds:
+      - task: generate
+      - task: lint
+      - task: test:unit
+      - task: k8s:validate
+      - task: web:test
+      - task: web:check

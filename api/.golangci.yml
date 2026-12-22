@@ -1,0 +1,19 @@
+version: "2"
+run:
+  build-tags: [integration]
+linters:
+  default: standard
+  enable: [errorlint, gocritic, misspell, revive, bodyclose, noctx, unconvert, testifylint]
+  settings:
+    revive:
+      rules:
+        - name: package-comments
+        - name: error-return
+        - name: error-naming
+        - name: unused-parameter
+  exclusions:
+    paths: [mocks]
+formatters:
+  enable: [gofmt, goimports]
+  exclusions:
+    paths: [mocks]

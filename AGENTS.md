@@ -1,0 +1,44 @@
+# AGENTS.md — rules for AI agents and contributors
+
+Read `docs/adr/` first; this file is the short version. If you make a structural decision, add an ADR and update this file and the README in the same change.
+
+## Layout
+`web/` Astro site (content, widgets, graph) · `api/` Go (module `github.com/unshade/scilearn/api`; `main.go` + `cmd/`) · `tools/` Go tool module · `deploy/{k8s,kind}` · `Tiltfile` · `Taskfile.yml` · `docs/adr/`.
+
+## Commands (pinned tools only; never install globals)
+```sh
+./scripts/task concept:new -- <id>   # new concept skeleton (draft)
+./scripts/task web:test              # vitest
+./scripts/task web:check             # astro check + build (validates content and graph)
+./scripts/task generate lint test:cover k8s:validate   # Go
+./scripts/task cluster:up && ./scripts/task dev        # kind + Tilt (web 4321, api 8081, pg 5433, UI 10351)
+```
+Before finishing: `web:test`, `web:check`, and for Go changes `generate`, `lint`, `test:cover`; for deploy/Docker changes also `tilt ci` and curl the port-forwards.
+
+## Content (ADR 0007, 0008, 0010)
+- One concept = one file `web/src/content/concepts/<lang>/<id>.mdx`; the file name is the id. Keep concepts small; split instead of growing a chapter.
+- Frontmatter: `title`, `summary`, `domain`, `tags`, `prerequisites` (ids, no cycles), `draft`.
+- Obsidian syntax: `[[id]]` / `[[id|text]]`, callouts `> [!definition] Title` (`theorem`, `property`, `proof`, `example`, `note`, `tip`, `warning`, `intuition`; `[!proof]-` folds), `$…$` / `$$…$$`.
+- Exercises need no import: `<Quiz>` + `<Choice correct>` + `<Explanation>`, `<NumericAnswer answer={…} tolerance={…} unit="…">`. Leave blank lines between JSX blocks and Markdown paragraphs.
+- Widgets are imported and hydrated: `import X from "../../../widgets/X"` then `<X client:visible />`.
+- A new domain (subject) = entry in `web/src/lib/domains.ts` + `domain.<id>` string in `web/src/i18n/ui.ts`.
+
+## Web code (ADR 0006, 0009)
+- Static site: no server code, no user state in v0 (no fetch to the API, no localStorage).
+- Widgets in `web/src/widgets/`, shared UI in `web/src/components/`. Maths/physics logic goes in `web/src/lib` as pure functions **with a vitest test**, never only inside a component.
+- Every UI string goes through `useTranslations` (`web/src/i18n/ui.ts`); no hard-coded French in components.
+- Keep phones in mind: `client:visible`, `frameloop="demand"` for idle 3D, layout computed at build time.
+
+## Go (ADR 0001–0005)
+- Flow controller (`internal/api/<res>`) → service → repository (interface + GORM impl in one package); `internal/app` is the only wiring point; constructor-injected interfaces, no globals/`init()`.
+- **Never `panic` for errors**: return them and handle them; `main` logs and exits 1.
+- Every implementation asserts its interface (`var _ Iface = (*impl)(nil)`); every interface has a `//go:generate` mockgen line.
+- huma structs with native validation tags; every string `maxLength`, every number a range; writes set `MaxBodyBytes`.
+- Tests: `Test<Unit>` + `t.Run` per case, testify, external `_test` packages; integration tests `//go:build integration`, `TestIntegration…`, testcontainers Postgres.
+- Schema only through goose migrations in `internal/database/migrations`. Logging: `log/slog` only, injected.
+
+## Git, releases, deploy (ADR 0011–0013)
+- Never push to `main` once CI exists: branch, PR, squash-merge with a conventional-commit title.
+- Images distroless, non-root 65532, bases pinned by digest; pods keep the base security context.
+- `deploy/k8s` holds base + dev only; real environments live in the homelab repo (contract: Secret `scilearn-database`/`database-url`). While 0.x, breaking changes and DB wipes are fine.
+- Scripting: Taskfile only, no Makefile. Quote Taskfile cmds containing `{{`.

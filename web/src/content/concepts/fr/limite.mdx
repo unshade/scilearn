@@ -1,0 +1,42 @@
+---
+title: Limite
+summary: Ce dont s'approche une fonction quand son entrée s'approche d'une valeur.
+domain: math
+tags: [analyse]
+prerequisites: [fonction]
+---
+
+Que vaut $\dfrac{\sin x}{x}$ en $x = 0$ ? La formule n'a pas de sens ($\tfrac{0}{0}$), et
+pourtant, pour $x$ très proche de $0$, le résultat est très proche de $1$. La **limite** donne
+un sens précis à « s'approcher de ».
+
+> [!intuition]
+> $\lim_{x \to a} f(x) = L$ signifie : on peut rendre $f(x)$ aussi proche de $L$ que l'on veut,
+> à condition de prendre $x$ suffisamment proche de $a$ (sans forcément être égal à $a$).
+
+> [!definition] Limite finie en un point
+> $$\lim_{x \to a} f(x) = L \iff \forall \varepsilon > 0,\ \exists \delta > 0,\ 0 < |x - a| < \delta \implies |f(x) - L| < \varepsilon$$
+
+> [!property] Opérations
+> Si $\lim_{x\to a} f = L$ et $\lim_{x\to a} g = M$, alors $\lim (f + g) = L + M$,
+> $\lim (fg) = LM$ et, si $M \neq 0$, $\lim \frac{f}{g} = \frac{L}{M}$.
+
+> [!proof]- Pourquoi la limite d'une somme est la somme des limites
+> Soit $\varepsilon > 0$. On choisit $\delta_1$ tel que $|f(x) - L| < \varepsilon/2$ et $\delta_2$
+> tel que $|g(x) - M| < \varepsilon/2$. Pour $\delta = \min(\delta_1, \delta_2)$, l'inégalité
+> triangulaire donne $|f(x) + g(x) - (L + M)| < \varepsilon$.
+
+La limite est l'outil qui permet de définir la [[derivee]] : la pente d'une sécante dont les deux
+points se rapprochent.
+
+## Exercices
+
+<Quiz>
+  Que vaut $\displaystyle\lim_{x \to 2} \frac{x^2 - 4}{x - 2}$ ?
+
+  <Choice>$0$</Choice>
+  <Choice correct>$4$</Choice>
+  <Choice>Elle n'existe pas : on divise par $0$.</Choice>
+
+  <Explanation>Pour $x \neq 2$, $\frac{x^2 - 4}{x - 2} = x + 2$, qui tend vers $4$.</Explanation>
+</Quiz>

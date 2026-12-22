@@ -1,0 +1,8 @@
+---
+interface Props {
+  correct?: boolean;
+}
+const { correct = false } = Astro.props;
+---
+
+<button type="button" class="choice" data-choice data-correct={correct ? "" : undefined}><slot /></button>

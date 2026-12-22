@@ -1,0 +1,81 @@
+---
+import { render } from "astro:content";
+import Choice from "../../../components/exercises/Choice.astro";
+import Explanation from "../../../components/exercises/Explanation.astro";
+import NumericAnswer from "../../../components/exercises/NumericAnswer.astro";
+import Quiz from "../../../components/exercises/Quiz.astro";
+import Base from "../../../layouts/Base.astro";
+import { locales } from "../../../i18n/config";
+import { useTranslations } from "../../../i18n/ui";
+import { loadConcepts } from "../../../lib/concepts";
+import { domainColor } from "../../../lib/domains";
+import { backlinksOf, dependentsOf } from "../../../lib/graph";
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of locales) {
+    const { graph } = await loadConcepts(lang);
+    for (const c of graph.nodes) paths.push({ params: { lang, id: c.id } });
+  }
+  return paths;
+}
+
+const { lang, id } = Astro.params;
+const t = useTranslations(lang);
+const { entries, graph, byId } = await loadConcepts(lang);
+const entry = entries.get(id)!;
+const meta = byId.get(id)!;
+const { Content } = await render(entry);
+const linkTo = (cid: string) => ({ href: `/${lang}/concepts/${cid}/`, title: byId.get(cid)?.title ?? cid });
+const prerequisites = meta.prerequisites.map(linkTo);
+const next = dependentsOf(graph, id).map(linkTo);
+const backlinks = backlinksOf(graph, id).map(linkTo);
+// Exercise components are available in every concept without an import.
+const components = { Quiz, Choice, Explanation, NumericAnswer };
+---
+
+<Base title={meta.title} description={meta.summary}>
+  <article class="concept" style={`--domain:${domainColor(meta.domain)}`}>
+    <header class="concept-header">
+      <p class="eyebrow"><span class="dot"></span> {t(`domain.${meta.domain}` as "domain.math")}</p>
+      <h1>{meta.title}</h1>
+      <p class="lead">{meta.summary}</p>
+      <nav class="prerequisites" aria-label={t("concept.prerequisites")}>
+        {
+          prerequisites.length ? (
+            <>
+              <span>{t("concept.prerequisites")} :</span>
+              {prerequisites.map((p) => <a class="chip" href={p.href}>{p.title}</a>)}
+            </>
+          ) : (
+            <span class="muted">{t("concept.noPrerequisites")}</span>
+          )
+        }
+      </nav>
+    </header>
+
+    <div class="prose">
+      <Content components={components} />
+    </div>
+
+    <footer class="concept-footer">
+      {
+        next.length > 0 && (
+          <section>
+            <h2>{t("concept.next")}</h2>
+            <ul>{next.map((n) => <li><a href={n.href}>{n.title} →</a></li>)}</ul>
+          </section>
+        )
+      }
+      {
+        backlinks.length > 0 && (
+          <section>
+            <h2>{t("concept.backlinks")}</h2>
+            <ul>{backlinks.map((n) => <li><a href={n.href}>{n.title}</a></li>)}</ul>
+          </section>
+        )
+      }
+      <a class="button secondary" href={`/${lang}/graph/?focus=${id}`}>{t("concept.showInGraph")}</a>
+    </footer>
+  </article>
+</Base>

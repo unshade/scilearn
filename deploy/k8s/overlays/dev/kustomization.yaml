@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: scilearn
+resources:
+  - ../../base
+  # Dev-only database. Other environments bring their own Postgres and provide the
+  # `scilearn-database` Secret (key: database-url) themselves.
+  - postgres.yaml
+  - postgres-networkpolicy.yaml
+# Dev-only secrets. Never reuse outside the local cluster.
+secretGenerator:
+  - name: postgres
+    literals: [password=scilearn]
+  - name: scilearn-database
+    literals:
+      - "database-url=postgres://scilearn:scilearn@postgres:5432/scilearn?sslmode=disable"
+generatorOptions:
+  disableNameSuffixHash: true

@@ -1,0 +1,45 @@
+---
+// Multiple-choice question. Children: the question (Markdown/math), <Choice> items, an
+// optional <Explanation>. Checked in the browser only; nothing is stored.
+import { useTranslations } from "../../i18n/ui";
+const t = useTranslations(Astro.currentLocale);
+---
+
+<div class="exercise quiz" data-quiz data-ok={t("quiz.correct")} data-ko={t("quiz.wrong")}>
+  <slot />
+  <div class="exercise-footer">
+    <p class="feedback" data-feedback aria-live="polite"></p>
+    <button type="button" class="link-button" data-retry hidden>{t("quiz.retry")}</button>
+  </div>
+</div>
+
+<script>
+  for (const quiz of document.querySelectorAll<HTMLElement>("[data-quiz]")) {
+    const choices = [...quiz.querySelectorAll<HTMLButtonElement>("[data-choice]")];
+    const feedback = quiz.querySelector<HTMLElement>("[data-feedback]")!;
+    const retry = quiz.querySelector<HTMLButtonElement>("[data-retry]")!;
+    const explanation = quiz.querySelector<HTMLElement>("[data-explanation]");
+    for (const choice of choices) {
+      choice.addEventListener("click", () => {
+        const ok = choice.hasAttribute("data-correct");
+        choice.classList.add(ok ? "is-correct" : "is-wrong");
+        feedback.textContent = (ok ? quiz.dataset.ok : quiz.dataset.ko) ?? "";
+        feedback.className = `feedback ${ok ? "ok" : "ko"}`;
+        if (ok) {
+          for (const c of choices) c.disabled = true;
+          if (explanation) explanation.hidden = false;
+          retry.hidden = false;
+        }
+      });
+    }
+    retry.addEventListener("click", () => {
+      for (const c of choices) {
+        c.disabled = false;
+        c.classList.remove("is-correct", "is-wrong");
+      }
+      if (explanation) explanation.hidden = true;
+      feedback.textContent = "";
+      retry.hidden = true;
+    });
+  }
+</script>

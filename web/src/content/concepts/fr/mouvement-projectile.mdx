@@ -1,0 +1,58 @@
+---
+title: Mouvement d'un projectile
+summary: Le mouvement d'un objet lancé, soumis uniquement à la pesanteur, décrit une parabole.
+domain: physics
+tags: [mécanique, cinématique]
+prerequisites: [acceleration, vecteur]
+---
+
+Ballon, boulet, jet d'eau : une fois lancé, et si l'on néglige l'air, un objet n'est soumis qu'à
+la pesanteur. Son [[acceleration|accélération]] est constante : $\vec a = \vec g$.
+
+> [!theorem] Équations horaires
+> Lancé depuis l'origine avec une vitesse $v_0$ faisant un angle $\theta$ avec le sol :
+> $$x(t) = v_0 \cos\theta \; t \qquad y(t) = v_0 \sin\theta \; t - \tfrac{1}{2} g t^2$$
+
+> [!proof]- D'où viennent ces équations
+> On intègre $\vec a = (0\,;\,-g)$ deux fois : $\vec v(t) = (v_0\cos\theta\,;\,v_0\sin\theta - g t)$,
+> puis la position, nulle à $t = 0$.
+
+En éliminant $t$, on obtient $y$ comme fonction du second degré de $x$ : la trajectoire est une
+**parabole**. Elle retombe au sol à la distance
+
+> [!property] Portée et hauteur maximale
+> $$R = \frac{v_0^2 \sin 2\theta}{g} \qquad H = \frac{v_0^2 \sin^2\theta}{2g}$$
+> À vitesse donnée, la portée est maximale pour $\theta = 45°$, et deux angles complémentaires
+> ($30°$ et $60°$) donnent la même portée.
+
+## Simulation
+
+Faites varier la vitesse, l'angle et la gravité (Lune : $1{,}6$, Jupiter : $24{,}8\ \text{m/s}^2$),
+puis lancez. Faites tourner la scène avec la souris ou le doigt.
+
+import Projectile3D from "../../../widgets/Projectile3D";
+
+<Projectile3D client:visible />
+
+## Exercices
+
+<Quiz>
+  Sans air, à vitesse de lancer fixée, quel angle donne la plus grande portée ?
+
+  <Choice>$30°$</Choice>
+  <Choice correct>$45°$</Choice>
+  <Choice>$60°$</Choice>
+
+  <Explanation>$\sin 2\theta$ est maximal (égal à $1$) pour $2\theta = 90°$.</Explanation>
+</Quiz>
+
+<NumericAnswer answer={40.77} tolerance={0.1} unit="m">
+  Un ballon est lancé à $20\ \text{m/s}$ avec un angle de $45°$ ($g = 9{,}81\ \text{m/s}^2$). Quelle est sa portée (à $0{,}1$ m près) ?
+
+  <Explanation>$R = \dfrac{20^2 \times \sin 90°}{9{,}81} = \dfrac{400}{9{,}81} \approx 40{,}8\ \text{m}$.</Explanation>
+</NumericAnswer>
+
+Défi : la vitesse est fixée à $15\ \text{m/s}$. Trouvez un angle qui envoie la balle dans la cible
+à $20$ m, puis lancez.
+
+<Projectile3D client:visible fixedSpeed={15} target={20} tolerance={1} />

@@ -1,0 +1,38 @@
+---
+import "katex/dist/katex.min.css";
+import "../styles/global.css";
+import { useTranslations } from "../i18n/ui";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const lang = Astro.currentLocale ?? "fr";
+const t = useTranslations(lang);
+const { title, description = t("site.tagline") } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title ? `${title} · ${t("site.name")}` : t("site.name")}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={`/${lang}/`}><span class="brand-mark">∂</span> {t("site.name")}</a>
+      <nav>
+        <a href={`/${lang}/`} aria-current={path === `/${lang}/` ? "page" : undefined}>{t("nav.concepts")}</a>
+        <a href={`/${lang}/graph/`} aria-current={path.startsWith(`/${lang}/graph`) ? "page" : undefined}>{t("nav.graph")}</a>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">{t("site.name")} · v0</footer>
+  </body>
+</html>

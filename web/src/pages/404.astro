@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import { defaultLocale } from "../i18n/config";
+import { useTranslations } from "../i18n/ui";
+const t = useTranslations(defaultLocale);
+---
+
+<Base title={t("notFound.title")}>
+  <section class="hero">
+    <h1>{t("notFound.title")}</h1>
+    <a class="button" href={`/${defaultLocale}/`}>{t("notFound.back")}</a>
+  </section>
+</Base>

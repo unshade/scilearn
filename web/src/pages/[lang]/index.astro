@@ -1,0 +1,47 @@
+---
+import Base from "../../layouts/Base.astro";
+import { locales } from "../../i18n/config";
+import { useTranslations } from "../../i18n/ui";
+import { loadConcepts } from "../../lib/concepts";
+import { domainColor, domains } from "../../lib/domains";
+import { learningOrder } from "../../lib/graph";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+const { lang } = Astro.params;
+const t = useTranslations(lang);
+const { graph } = await loadConcepts(lang);
+const ordered = learningOrder(graph.nodes, new Intl.Collator(lang));
+const groups = domains
+  .map((d) => ({ ...d, concepts: ordered.filter((c) => c.domain === d.id) }))
+  .filter((g) => g.concepts.length > 0);
+---
+
+<Base>
+  <section class="hero">
+    <h1>{t("site.tagline")}</h1>
+    <p>{t("home.intro")}</p>
+    <a class="button" href={`/${lang}/graph/`}>{t("home.openGraph")} →</a>
+    <p class="muted">{graph.nodes.length} {t("home.count")}</p>
+  </section>
+  {
+    groups.map((g) => (
+      <section class="domain">
+        <h2 style={`--domain:${domainColor(g.id)}`}>
+          <span class="dot" /> {t(`domain.${g.id}` as const)}
+        </h2>
+        <ul class="cards">
+          {g.concepts.map((c) => (
+            <li>
+              <a class="card" href={`/${lang}/concepts/${c.id}/`} style={`--domain:${domainColor(c.domain)}`}>
+                <strong>{c.title}</strong>
+                <span>{c.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>

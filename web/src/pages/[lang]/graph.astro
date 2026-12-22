@@ -1,0 +1,41 @@
+---
+import KnowledgeGraph from "../../components/KnowledgeGraph";
+import Base from "../../layouts/Base.astro";
+import { locales } from "../../i18n/config";
+import { useTranslations } from "../../i18n/ui";
+import { loadConcepts } from "../../lib/concepts";
+import { domainColor, domains } from "../../lib/domains";
+import { layoutGraph } from "../../lib/layout";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+const { lang } = Astro.params;
+const t = useTranslations(lang);
+const { graph } = await loadConcepts(lang);
+const positions = new Map(layoutGraph(graph).map((p) => [p.id, p]));
+const degree = (id: string) => graph.edges.filter((e) => e.source === id || e.target === id).length;
+const nodes = graph.nodes.map((n) => ({
+  id: n.id,
+  label: n.title,
+  url: `/${lang}/concepts/${n.id}/`,
+  color: domainColor(n.domain),
+  size: 8 + 2 * Math.sqrt(degree(n.id)),
+  x: positions.get(n.id)!.x,
+  y: positions.get(n.id)!.y,
+}));
+const usedDomains = domains.filter((d) => graph.nodes.some((n) => n.domain === d.id));
+---
+
+<Base title={t("graph.title")}>
+  <section class="graph-page">
+    <h1>{t("graph.title")}</h1>
+    <p class="muted">{t("graph.intro")}</p>
+    <KnowledgeGraph client:only="react" nodes={nodes} edges={graph.edges} searchLabel={t("graph.search")} />
+    <ul class="legend">
+      {usedDomains.map((d) => <li style={`--domain:${domainColor(d.id)}`}><span class="dot" /> {t(`domain.${d.id}` as const)}</li>)}
+      <li><span class="edge-sample prerequisite" /> {t("graph.prerequisite")}</li>
+      <li><span class="edge-sample mention" /> {t("graph.mention")}</li>
+    </ul>
+  </section>
+</Base>
