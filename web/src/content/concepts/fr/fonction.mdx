@@ -20,6 +20,15 @@ température selon l'altitude, un prix selon la quantité…
 > $f(x) = x^2$ associe $9$ à $3$, et aussi $9$ à $-3$ : deux entrées peuvent avoir la même
 > image, mais une entrée n'a jamais deux images.
 
+## La machine en action
+
+Regardez $x$ entrer dans la machine $f(x) = x^2 + 2x$, puis remplacez-le par un nombre.
+Changez la valeur de $x$ pour voir d'autres images.
+
+import FunctionMachine from "../../../widgets/FunctionMachine";
+
+<FunctionMachine client:visible expr="x^2 + 2x" value={3} />
+
 ## Représentation graphique
 
 La **courbe** de $f$ est l'ensemble des points $(x, f(x))$. Lire une courbe, c'est lire la

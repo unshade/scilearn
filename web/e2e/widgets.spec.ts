@@ -53,3 +53,41 @@ test("projectile 3D: renders a WebGL canvas and the target challenge can be hit"
 
   await expect(challenge.locator(".feedback")).toHaveText("Cible atteinte !", { timeout: 10_000 });
 });
+
+test("function machine: x enters f, 3 replaces x, the formula is evaluated step by step", async ({ page }) => {
+  await page.goto("/fr/concepts/fonction/");
+  await hydrated(page, ".prose");
+  const machine = page.locator(".machine");
+  const caption = machine.locator(".machine-caption");
+  const next = machine.getByRole("button", { name: "Étape suivante" });
+  await expect(caption).toContainText("Une fonction est une machine");
+  await expect(machine.locator(".machine-input")).toHaveClass(/at-left/);
+
+  await next.click();
+  await expect(machine.locator(".machine-input")).toHaveClass(/at-inside/);
+  await expect(machine.locator(".morph-tex .hl").first()).toBeVisible();
+
+  await next.click();
+  await expect(caption).toContainText("Prenons x = 3");
+  await expect(machine.locator(".morph-tex .sub")).toHaveCount(3); // f(3) and both x
+  for (const expected of ["puissances", "multiplications", "additions"]) {
+    await next.click();
+    await expect(caption).toContainText(expected);
+  }
+  await next.click();
+  await expect(caption).toContainText("f(3) = 15");
+  await expect(machine.getByTestId("machine-output")).toHaveText("15");
+  await expect(next).toBeDisabled();
+});
+
+test("function machine: another value, and autoplay to the result", async ({ page }) => {
+  await page.goto("/fr/concepts/fonction/");
+  await hydrated(page, ".prose");
+  const machine = page.locator(".machine");
+
+  await machine.getByRole("textbox").fill("-2");
+  await machine.getByRole("button", { name: "Lecture" }).click();
+
+  await expect(machine.getByTestId("machine-output")).toHaveText("0", { timeout: 15_000 }); // 4 - 4
+  await expect(machine.locator(".machine-caption")).toContainText("f(-2) = 0");
+});

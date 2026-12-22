@@ -21,7 +21,8 @@ Before finishing: `web:test`, `web:check`, `web:e2e` (add/adjust a spec in `web/
 - Frontmatter: `title`, `summary`, `domain`, `tags`, `prerequisites` (ids, no cycles), `draft`.
 - Obsidian syntax: `[[id]]` / `[[id|text]]`, callouts `> [!definition] Title` (`theorem`, `property`, `proof`, `example`, `note`, `tip`, `warning`, `intuition`; `[!proof]-` folds), `$…$` inline. Display math: `$$` on its own line before and after (a one-line `$$…$$` renders inline).
 - Exercises need no import: `<Quiz>` + `<Choice correct>` + `<Explanation>`, `<NumericAnswer answer={…} tolerance={…} unit="…">`. Leave blank lines between JSX blocks and Markdown paragraphs.
-- Widgets are imported and hydrated: `import X from "../../../widgets/X"` then `<X client:visible />`.
+- Widgets are imported and hydrated: `import X from "../../../widgets/X"` then `<X client:visible />`. Existing: `DerivativeExplorer`, `TangentChallenge`, `VectorAddition`, `Projectile3D`, `FunctionMachine expr="…" value={…}`.
+- Formula animations: build on `components/MorphTex.tsx` (tag pieces with `\htmlClass{k-<key>}`); for "plug a value into f(x)" use `lib/expr.ts` + `FunctionMachine`. Check animations with frozen frames (pause `document.getAnimations()` at set times), not plain screenshots.
 - A new domain (subject) = entry in `web/src/lib/domains.ts` + `domain.<id>` string in `web/src/i18n/ui.ts`.
 
 ## Web code (ADR 0006, 0009)

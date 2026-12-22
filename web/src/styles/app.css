@@ -199,3 +199,51 @@ details.callout > summary { cursor: pointer; }
   .graph-overlay p { display: none; }
   .graph-search { top: auto; bottom: 12px; right: 12px; left: 12px; width: auto; }
 }
+
+/* ---------- formula morphing + function machine ---------- */
+/* No clipping: substituted values fly in from the machine above the formula. */
+.morph-tex { position: relative; z-index: 4; overflow: visible; }
+/* Same formatting context for the formula and its ghost, so they align exactly. */
+.morph-current, .morph-ghost { display: flow-root; }
+.prose .morph-tex .katex-display { overflow: visible; }
+.morph-tex .enclosing { display: inline-block; }
+.morph-ghost { position: absolute; inset: 0; pointer-events: none; }
+.morph-tex .katex-display { margin: 0.4em 0; }
+.morph-tex .hl, .morph-tex .sub { color: var(--accent); }
+.morph-tex .hl { animation: pulse 1.2s ease-in-out 2; }
+.morph-tex .res { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 40% { color: #ea580c; } }
+@keyframes pulse { 50% { color: #c026d3; } }
+
+.machine-track { position: relative; height: 84px; margin: 4px 0 6px; }
+.machine-track::before {
+  content: ""; position: absolute; left: 6%; right: 6%; top: 50%; border-top: 1px dashed var(--border);
+}
+.machine-box {
+  position: absolute; left: 50%; top: 50%; width: 92px; height: 64px; transform: translate(-50%, -50%);
+  display: grid; place-items: start center; padding-top: 2px; font-size: 1.15rem;
+  border: 1.5px solid var(--fg); border-radius: 10px; background: rgb(255 255 255 / 0.75); z-index: 2;
+}
+.machine-box.busy { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.machine-chip {
+  position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 3;
+  min-width: 38px; padding: 2px 10px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums;
+  border-radius: 999px; background: var(--accent); color: #fff;
+  transition: left 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s, top 0.9s;
+}
+.machine-input.at-left { left: 10%; }
+.machine-input.at-inside { left: 50%; top: 62%; animation: pop 0.35s ease-out; }
+.machine-input.at-gone { left: 50%; opacity: 0; }
+.machine-output { left: 90%; background: var(--ok); animation: exit 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes pop { from { transform: translate(-50%, -50%) scale(0.6); } }
+@keyframes exit { from { left: 50%; opacity: 0; } 30% { opacity: 1; } }
+.machine-caption { min-height: 3.2em; margin: 0 0 4px; text-align: center; color: var(--muted); }
+.machine-controls { justify-content: center; margin: 0; }
+.machine-controls input { font: inherit; width: 6rem; padding: 3px 8px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--fg); }
+.button.secondary { background: var(--bg); color: var(--accent); border: 1px solid var(--accent); }
+.button:disabled { opacity: 0.45; cursor: default; filter: none; }
+.machine-progress { font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .machine-chip { transition: none; animation: none; }
+  .morph-tex .hl, .morph-tex .res { animation: none; }
+}
