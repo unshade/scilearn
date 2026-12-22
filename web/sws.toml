@@ -1,0 +1,18 @@
+# static-web-server config (ADR 0011). HTML must be revalidated on every load so a deploy is
+# visible at once; only content-hashed build assets are cached for good.
+[general]
+cache-control-headers = false
+
+[advanced]
+
+# Everything (pages, graph.json, favicon): always revalidate (ETag / Last-Modified).
+[[advanced.headers]]
+source = "**"
+[advanced.headers.headers]
+Cache-Control = "no-cache"
+
+# Astro build assets carry a content hash in their name: immutable.
+[[advanced.headers]]
+source = "/_astro/**"
+[advanced.headers.headers]
+Cache-Control = "public, max-age=31536000, immutable"
