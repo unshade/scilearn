@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import MorphTex from "../components/MorphTex";
 import Tex from "../components/Tex";
 import { useTranslations, type UIKey } from "../i18n/ui";
@@ -37,6 +40,7 @@ export default function FunctionMachine({ expr, value = 3, name = "f", lang = "f
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
+  const inputId = useId();
   const decimal = new Intl.NumberFormat(lang).format(1.5).includes(",") ? "," : ".";
   const stages = useMemo(() => (parsed.ok ? machineStages(parsed.expr, x, name, decimal) : []), [parsed, x, name, decimal]);
   const last = stages.length - 1;
@@ -99,19 +103,21 @@ export default function FunctionMachine({ expr, value = 3, name = "f", lang = "f
         {caption}
       </p>
       <div className="widget-controls machine-controls">
-        <label className="select">
-          {t("machine.input")}
-          <input type="text" inputMode="decimal" value={input} onChange={(e) => changeInput(e.target.value)} />
-        </label>
-        <button type="button" className="button small" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
+        <div className="field">
+          <Label htmlFor={inputId} className="font-normal text-muted-foreground">
+            {t("machine.input")}
+          </Label>
+          <Input id={inputId} className="w-24" inputMode="decimal" value={input} onChange={(e) => changeInput(e.target.value)} />
+        </div>
+        <Button variant="outline" size="sm" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
           {t("machine.back")}
-        </button>
-        <button type="button" className="button small" onClick={() => setStep((s) => Math.min(last, s + 1))} disabled={step === last}>
+        </Button>
+        <Button size="sm" onClick={() => setStep((s) => Math.min(last, s + 1))} disabled={step === last}>
           {t("machine.next")}
-        </button>
-        <button
-          type="button"
-          className="button small secondary"
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           onClick={() => {
             if (step === last) setStep(0);
             setPlaying(true);
@@ -119,10 +125,10 @@ export default function FunctionMachine({ expr, value = 3, name = "f", lang = "f
           disabled={playing}
         >
           {t("machine.play")}
-        </button>
-        <button type="button" className="link-button" onClick={restart}>
+        </Button>
+        <Button variant="ghost" size="sm" onClick={restart}>
           {t("machine.restart")}
-        </button>
+        </Button>
         <span className="muted machine-progress">
           {step + 1} / {stages.length}
         </span>

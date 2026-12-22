@@ -7,7 +7,7 @@ import { fmt } from "../lib/calculus";
 /** Two draggable vectors and their sum (parallelogram rule). */
 export default function VectorAddition({ lang = "fr" }: { lang?: string }) {
   const t = useTranslations(lang);
-  const u = useMovablePoint([3, 1], { color: Theme.indigo });
+  const u = useMovablePoint([3, 1], { color: Theme.blue });
   const v = useMovablePoint([1, 2], { color: Theme.orange });
   const sum: [number, number] = [u.x + v.x, u.y + v.y];
   const norm = Math.hypot(sum[0], sum[1]);
@@ -18,8 +18,8 @@ export default function VectorAddition({ lang = "fr" }: { lang?: string }) {
         <Coordinates.Cartesian />
         <Polygon points={[[0, 0], u.point, sum, v.point]} color={Theme.green} fillOpacity={0.08} strokeOpacity={0} />
         <Line.Segment point1={u.point} point2={sum} color={Theme.orange} opacity={0.5} style="dashed" />
-        <Line.Segment point1={v.point} point2={sum} color={Theme.indigo} opacity={0.5} style="dashed" />
-        <Vector tip={u.point} color={Theme.indigo} />
+        <Line.Segment point1={v.point} point2={sum} color={Theme.blue} opacity={0.5} style="dashed" />
+        <Vector tip={u.point} color={Theme.blue} />
         <Vector tip={v.point} color={Theme.orange} />
         <Vector tip={sum} color={Theme.green} />
         {u.element}

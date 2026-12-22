@@ -4,7 +4,9 @@ test("quiz: a wrong answer can be retried, the right one reveals the explanation
   await page.goto("/fr/concepts/derivee/");
   const quiz = page.locator("[data-quiz]").first();
   const explanation = quiz.locator("[data-explanation]");
+  const retry = quiz.getByRole("button", { name: "Recommencer" });
   await expect(explanation).toBeHidden();
+  await expect(retry).toBeHidden();
 
   // Choices: 3, 6 (correct), 9. KaTeX's accessible names include the TeX source, so use order.
   const choices = quiz.locator("[data-choice]");
@@ -17,8 +19,9 @@ test("quiz: a wrong answer can be retried, the right one reveals the explanation
   await expect(explanation).toBeVisible();
   await expect(quiz.locator("[data-choice]").first()).toBeDisabled();
 
-  await quiz.getByRole("button", { name: "Recommencer" }).click();
+  await retry.click();
   await expect(explanation).toBeHidden();
+  await expect(retry).toBeHidden();
   await expect(quiz.locator("[data-choice]").first()).toBeEnabled();
 });
 

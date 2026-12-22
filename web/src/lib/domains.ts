@@ -1,6 +1,6 @@
 // Scientific domains. A new subject = one entry here + its `domain.<id>` UI string.
 export const domains = [
-  { id: "math", color: "#6366f1" },
+  { id: "math", color: "#2563eb" },
   { id: "physics", color: "#f59e0b" },
 ] as const;
 

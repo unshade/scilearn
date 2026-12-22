@@ -29,6 +29,7 @@ Before finishing: `web:test`, `web:check`, `web:e2e` (add/adjust a spec in `web/
 - Static site: no server code, no user state in v0 (no fetch to the API, no localStorage).
 - Widgets in `web/src/widgets/`, shared UI in `web/src/components/`. Maths/physics logic goes in `web/src/lib` as pure functions **with a vitest test**, never only inside a component.
 - Every UI string goes through `useTranslations` (`web/src/i18n/ui.ts`); no hard-coded French in components.
+- UI controls are shadcn/ui (ADR 0014): React widgets import `@/components/ui/*`; Astro components use `buttonVariants()` / `inputClassName`. Never hand-style buttons, inputs, sliders or selects; add missing ones with `pnpm dlx shadcn@latest add <name>` (check the diff). Neutral theme: no accent colour in the UI.
 - Layout is Obsidian-like and light only: icon ribbon + file explorer (`components/Sidebar.astro`), notes in the centre, graph view full-bleed (`<Base wide>`). Colours live in `styles/app.css` variables.
 - Keep phones in mind: `client:visible`, `frameloop="demand"` for idle 3D, layout computed at build time.
 

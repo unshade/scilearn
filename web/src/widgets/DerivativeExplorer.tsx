@@ -1,5 +1,7 @@
 import { Coordinates, Line, Mafs, Plot, Point, Theme, useMovablePoint } from "mafs";
 import "mafs/core.css";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 import Slider from "../components/Slider";
 import Tex from "../components/Tex";
@@ -17,7 +19,7 @@ export default function DerivativeExplorer({ lang = "fr" }: { lang?: string }) {
       const cx = Math.min(2.5, Math.max(-2.5, x));
       return [cx, fn.f(cx)];
     },
-    color: Theme.indigo,
+    color: Theme.blue,
   });
   const a = point.x;
   const b = a + h;
@@ -27,21 +29,31 @@ export default function DerivativeExplorer({ lang = "fr" }: { lang?: string }) {
   return (
     <figure className="widget">
       <div className="widget-controls">
-        <label className="select">
-          {t("widget.function")}
-          <select
+        <div className="field">
+          <Label className="font-normal text-muted-foreground">{t("widget.function")}</Label>
+          <Select
             value={fnId}
-            onChange={(e) => {
-              const next = functions.find((f) => f.id === e.target.value)!;
+            onValueChange={(id) => {
+              const next = functions.find((f) => f.id === id)!;
               setFnId(next.id);
               point.setPoint([a, next.f(a)]);
             }}
           >
-            {functions.map((f) => (
-              <option key={f.id} value={f.id}>{`f(x) = ${f.tex.replace(/\\/g, "")}`}</option>
-            ))}
-          </select>
-        </label>
+            <SelectTrigger size="sm" className="w-44" aria-label={t("widget.function")}>
+              {/* Explicit content so the server-rendered page shows the function before hydration. */}
+              <SelectValue>
+                <Tex>{`f(x) = ${fn.tex}`}</Tex>
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {functions.map((f) => (
+                <SelectItem key={f.id} value={f.id}>
+                  <Tex>{`f(x) = ${f.tex}`}</Tex>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <Slider label="h" value={h} min={0.01} max={2} step={0.01} format={(v) => fmt(v, lang)} onChange={setH} />
       </div>
       <Mafs viewBox={{ x: [-3, 3], y: [-3, 5] }} height={340} pan={false} preserveAspectRatio={false}>

@@ -7,7 +7,7 @@ test("derivative explorer: shrinking h moves the secant slope towards f'(a)", as
   const secant = widget.locator(".readouts .secant");
   await expect(secant).toContainText("3,5"); // f(x) = x², a = 1, h = 1.5
 
-  await widget.getByRole("slider").fill("0.01");
+  await widget.getByRole("slider", { name: "h" }).press("Home"); // minimum: h = 0,01
 
   await expect(secant).toContainText("2,01");
   await expect(widget.locator(".readouts .tangent")).toContainText("2");
@@ -47,7 +47,9 @@ test("projectile 3D: renders a WebGL canvas and the target challenge can be hit"
   await expect.poll(() => challenge.locator("canvas").evaluate((c: HTMLCanvasElement) => c.height)).toBeGreaterThan(150);
 
   // v0 = 15 m/s, target 20 m: θ = 30° gives R = 225 · sin 60° / 9.81 ≈ 19.9 m.
-  await challenge.getByRole("slider").fill("30");
+  const angle = challenge.getByRole("slider", { name: "Angle" });
+  for (let i = 0; i < 15; i++) await angle.press("ArrowLeft"); // 45° -> 30°
+  await expect(angle).toHaveAttribute("aria-valuenow", "30");
   await expect(challenge.locator(".readouts")).toContainText("19,9");
   await challenge.getByRole("button", { name: "Lancer" }).click();
 

@@ -1,4 +1,5 @@
 import { Coordinates, Mafs, Plot, Theme, useMovablePoint } from "mafs";
+import { Button } from "@/components/ui/button";
 import "mafs/core.css";
 import { useState } from "react";
 import Tex from "../components/Tex";
@@ -22,7 +23,7 @@ export default function TangentChallenge({ slope, tolerance = 0.15, lang = "fr" 
       const cx = Math.min(2.8, Math.max(-2.8, x));
       return [cx, fn.f(cx)];
     },
-    color: Theme.indigo,
+    color: Theme.blue,
   });
   const current = fn.df(point.x);
 
@@ -38,9 +39,9 @@ export default function TangentChallenge({ slope, tolerance = 0.15, lang = "fr" 
         <span>
           {t("widget.slope")} : <Tex>{`f'(${fmt(point.x, lang)}) = ${fmt(current, lang)}`}</Tex>
         </span>
-        <button type="button" className="button small" onClick={() => setResult(Math.abs(current - slope) <= tolerance)}>
+        <Button size="sm" onClick={() => setResult(Math.abs(current - slope) <= tolerance)}>
           {t("widget.check")}
-        </button>
+        </Button>
         {result !== null && (
           <span className={`feedback ${result ? "ok" : "ko"}`} aria-live="polite">
             {result ? t("quiz.correct") : t("quiz.wrong")}

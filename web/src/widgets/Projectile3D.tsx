@@ -1,4 +1,5 @@
 import { Line, OrbitControls } from "@react-three/drei";
+import { Button } from "@/components/ui/button";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import type { Mesh } from "three";
@@ -48,9 +49,9 @@ export default function Projectile3D({ lang = "fr", target, tolerance = 1, fixed
         {target === undefined && (
           <Slider label={t("widget.gravity")} value={g} min={1.6} max={24.8} step={0.1} unit="m/s²" format={(v) => fmt(v, lang, 2)} onChange={change(setG)} />
         )}
-        <button type="button" className="button small" onClick={() => { setLanded(false); setLaunchedAt(performance.now()); }}>
+        <Button size="sm" onClick={() => { setLanded(false); setLaunchedAt(performance.now()); }}>
           {t("widget.play")}
-        </button>
+        </Button>
       </div>
       <div className="canvas-3d">
         <Canvas camera={{ position: [45, 22, 60], fov: 40 }} dpr={[1, 2]} frameloop={launchedAt !== null && !landed ? "always" : "demand"}>
@@ -114,7 +115,7 @@ function Ball({ p, launchedAt, onLand }: { p: Projectile; launchedAt: number | n
   return (
     <mesh ref={ref} position={[0, 1.4, 0]}>
       <sphereGeometry args={[0.6, 24, 24]} />
-      <meshStandardMaterial color="#7c3aed" />
+      <meshStandardMaterial color="#262626" />
     </mesh>
   );
 }
