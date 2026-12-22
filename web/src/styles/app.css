@@ -188,26 +188,34 @@ details.callout > summary { cursor: pointer; }
 @keyframes flash { 0%, 40% { color: var(--math); } }
 @keyframes pulse { 50% { color: var(--foreground); } }
 
-.machine-track { position: relative; height: 84px; margin: 4px 0 6px; }
+.machine-track { position: relative; height: 96px; margin: 8px 0 6px; }
 .machine-track::before {
   content: ""; position: absolute; left: 6%; right: 6%; top: 50%; border-top: 1px dashed var(--border);
 }
+/* The box is opaque (the track line stops at it); its name sits on the top border like a tab. */
 .machine-box {
-  position: absolute; left: 50%; top: 50%; width: 92px; height: 64px; transform: translate(-50%, -50%);
-  display: grid; place-items: start center; padding-top: 2px; font-size: 1.15rem;
-  border: 1.5px solid var(--foreground); border-radius: 10px; background: rgb(255 255 255 / 0.75); z-index: 2;
+  position: absolute; left: 50%; top: 50%; width: 104px; height: 64px; transform: translate(-50%, -50%);
+  border: 1.5px solid var(--foreground); border-radius: 10px; background: var(--background); z-index: 2;
+  transition: box-shadow 0.3s;
+}
+.machine-box > .tex {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%, -55%);
+  padding: 0 6px; background: var(--background); font-size: 1.1rem; line-height: 1;
 }
 .machine-box.busy { box-shadow: 0 0 0 4px var(--hover); }
 .machine-chip {
   position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 3;
-  min-width: 38px; padding: 2px 10px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; height: 30px; min-width: 30px; padding: 0 10px; line-height: 1;
+  font-weight: 600; font-variant-numeric: tabular-nums;
   border: 1px solid var(--foreground); border-radius: 999px; background: var(--background); color: var(--foreground);
-  transition: left 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s, top 0.9s;
+  transition: left 0.9s cubic-bezier(0.45, 0, 0.25, 1), opacity 0.4s;
 }
+.machine-chip .katex { line-height: 1; font-size: 1.05em; }
 .machine-input.at-left { left: 10%; }
-.machine-input.at-inside { left: 50%; top: 62%; animation: pop 0.35s ease-out; }
+.machine-input.at-inside { left: 50%; animation: pop 0.35s ease-out; }
 .machine-input.at-gone { left: 50%; opacity: 0; }
-.machine-output { left: 90%; background: var(--primary); color: var(--primary-foreground); animation: exit 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.machine-output { left: 90%; background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); animation: exit 0.9s cubic-bezier(0.45, 0, 0.25, 1); }
 @keyframes pop { from { transform: translate(-50%, -50%) scale(0.6); } }
 @keyframes exit { from { left: 50%; opacity: 0; } 30% { opacity: 1; } }
 .machine-caption { min-height: 3.2em; margin: 0 0 4px; text-align: center; color: var(--muted-foreground); }

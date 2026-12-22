@@ -67,6 +67,14 @@ test("function machine: x enters f, 3 replaces x, the formula is evaluated step 
 
   await next.click();
   await expect(machine.locator(".machine-input")).toHaveClass(/at-inside/);
+  // Inside the box: the chip is centred and does not overlap the machine's name.
+  await page.waitForTimeout(1000);
+  const [chip, box, label] = await Promise.all(
+    [".machine-input", ".machine-box", ".machine-box > .tex"].map(async (sel) => (await machine.locator(sel).boundingBox())!),
+  );
+  expect(Math.abs(chip.x + chip.width / 2 - (box.x + box.width / 2))).toBeLessThan(1.5);
+  expect(Math.abs(chip.y + chip.height / 2 - (box.y + box.height / 2))).toBeLessThan(1.5);
+  expect(label.y + label.height).toBeLessThanOrEqual(chip.y);
   await expect(machine.locator(".morph-tex .hl").first()).toBeVisible();
 
   await next.click();
