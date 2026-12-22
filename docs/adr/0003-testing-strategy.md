@@ -25,6 +25,11 @@ Two levels, separated by a build tag, both producing coverprofiles merged in CI 
 ## Consequences
 **Web** (`web/`, vitest, `task web:test`)
 - Pure logic lives in `web/src/lib` and `web/src/markdown` (graph, layout, answer checking, physics, remark plugins) and has a `*.test.ts` next to it.
+- **e2e** with Playwright (`web/e2e/`, `task web:e2e`): runs on the production build served by
+  `astro preview`, desktop and mobile Chromium. Covers navigation (explorer, ribbon, 404), content
+  rendering (math, callouts, wikilinks), exercises, widget hydration and interaction (sliders,
+  dragging Mafs points, the 3D challenge) and the graph. Every test fails on any browser error
+  (`e2e/fixtures.ts`), which catches hydration problems.
 - `pnpm build` is a test too: it fails on invalid frontmatter, unknown `[[links]]`, unknown prerequisites and prerequisite cycles (ADR 0007/0008).
 
 ## Consequences

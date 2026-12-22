@@ -35,35 +35,38 @@ const components = { Quiz, Choice, Explanation, NumericAnswer };
 ---
 
 <Base title={meta.title} description={meta.summary}>
-  <article class="concept" style={`--domain:${domainColor(meta.domain)}`}>
-    <header class="concept-header">
-      <p class="eyebrow"><span class="dot"></span> {t(`domain.${meta.domain}` as "domain.math")}</p>
-      <h1>{meta.title}</h1>
-      <p class="lead">{meta.summary}</p>
-      <nav class="prerequisites" aria-label={t("concept.prerequisites")}>
-        {
-          prerequisites.length ? (
-            <>
-              <span>{t("concept.prerequisites")} :</span>
-              {prerequisites.map((p) => <a class="chip" href={p.href}>{p.title}</a>)}
-            </>
-          ) : (
-            <span class="muted">{t("concept.noPrerequisites")}</span>
-          )
-        }
-      </nav>
-    </header>
+  <article class="note">
+    <h1 class="note-title">{meta.title}</h1>
+    <dl class="properties">
+      <div>
+        <dt>{t("concept.domain")}</dt>
+        <dd><span class="folder-dot" style={`background:${domainColor(meta.domain)}`}></span> {t(`domain.${meta.domain}` as "domain.math")}</dd>
+      </div>
+      <div>
+        <dt>{t("concept.prerequisites")}</dt>
+        <dd>
+          {
+            prerequisites.length ? (
+              prerequisites.map((p) => <a class="tag" href={p.href}>{p.title}</a>)
+            ) : (
+              <span class="muted">{t("concept.noPrerequisites")}</span>
+            )
+          }
+        </dd>
+      </div>
+    </dl>
+    <p class="lead">{meta.summary}</p>
 
     <div class="prose">
       <Content components={components} />
     </div>
 
-    <footer class="concept-footer">
+    <footer class="note-footer">
       {
         next.length > 0 && (
           <section>
             <h2>{t("concept.next")}</h2>
-            <ul>{next.map((n) => <li><a href={n.href}>{n.title} →</a></li>)}</ul>
+            <ul>{next.map((n) => <li><a href={n.href}>{n.title}</a></li>)}</ul>
           </section>
         )
       }
@@ -75,7 +78,7 @@ const components = { Quiz, Choice, Explanation, NumericAnswer };
           </section>
         )
       }
-      <a class="button secondary" href={`/${lang}/graph/?focus=${id}`}>{t("concept.showInGraph")}</a>
+      <p><a href={`/${lang}/graph/?focus=${id}`}>{t("concept.showInGraph")} →</a></p>
     </footer>
   </article>
 </Base>

@@ -30,7 +30,9 @@ prerequisites: [vitesse]
 Un objet de masse $m$ à la [[vitesse]] $v$ possède l'énergie $E_c = \tfrac12 m v^2$.
 
 > [!definition] Énergie cinétique
-> $$E_c = \frac{1}{2} m v^2$$
+> $$
+> E_c = \frac{1}{2} m v^2
+> $$
 
 <Quiz>
   Si la vitesse double, l'énergie cinétique…
@@ -46,6 +48,7 @@ can be opened as a vault. The build fails on unknown links/prerequisites and pre
 ```sh
 ./scripts/task                     # list tasks
 ./scripts/task web:test web:check  # vitest, astro check + build
+./scripts/task web:e2e             # Playwright e2e on the build (desktop + mobile)
 ./scripts/task lint test:cover     # Go lint, unit + integration (Docker) tests
 ./scripts/task cluster:up          # kind cluster "scilearn" + local registry
 ./scripts/task dev                 # Tilt: web :4321, api :8081, postgres :5433, UI :10351

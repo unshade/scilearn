@@ -19,29 +19,25 @@ const groups = domains
 ---
 
 <Base>
-  <section class="hero">
-    <h1>{t("site.tagline")}</h1>
+  <article class="note">
+    <h1 class="note-title">{t("site.name")}</h1>
+    <p class="lead">{t("site.tagline")}</p>
     <p>{t("home.intro")}</p>
-    <a class="button" href={`/${lang}/graph/`}>{t("home.openGraph")} →</a>
-    <p class="muted">{graph.nodes.length} {t("home.count")}</p>
-  </section>
-  {
-    groups.map((g) => (
-      <section class="domain">
-        <h2 style={`--domain:${domainColor(g.id)}`}>
-          <span class="dot" /> {t(`domain.${g.id}` as const)}
-        </h2>
-        <ul class="cards">
-          {g.concepts.map((c) => (
-            <li>
-              <a class="card" href={`/${lang}/concepts/${c.id}/`} style={`--domain:${domainColor(c.domain)}`}>
-                <strong>{c.title}</strong>
-                <span>{c.summary}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
-  }
+    <p><a href={`/${lang}/graph/`}>{t("home.openGraph")} →</a> <span class="muted">· {graph.nodes.length} {t("home.count")}</span></p>
+    {
+      groups.map((g) => (
+        <section>
+          <h2><span class="folder-dot" style={`background:${domainColor(g.id)}`} /> {t(`domain.${g.id}` as const)}</h2>
+          <ul class="index">
+            {g.concepts.map((c) => (
+              <li>
+                <a href={`/${lang}/concepts/${c.id}/`}>{c.title}</a>
+                <span class="muted"> — {c.summary}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </article>
 </Base>

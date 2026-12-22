@@ -27,15 +27,17 @@ const nodes = graph.nodes.map((n) => ({
 const usedDomains = domains.filter((d) => graph.nodes.some((n) => n.domain === d.id));
 ---
 
-<Base title={t("graph.title")}>
-  <section class="graph-page">
-    <h1>{t("graph.title")}</h1>
-    <p class="muted">{t("graph.intro")}</p>
+<Base title={t("graph.title")} wide>
+  <section class="graph-view">
     <KnowledgeGraph client:only="react" nodes={nodes} edges={graph.edges} searchLabel={t("graph.search")} />
-    <ul class="legend">
-      {usedDomains.map((d) => <li style={`--domain:${domainColor(d.id)}`}><span class="dot" /> {t(`domain.${d.id}` as const)}</li>)}
-      <li><span class="edge-sample prerequisite" /> {t("graph.prerequisite")}</li>
-      <li><span class="edge-sample mention" /> {t("graph.mention")}</li>
-    </ul>
+    <div class="graph-overlay">
+      <h1>{t("graph.title")}</h1>
+      <p class="muted">{t("graph.intro")}</p>
+      <ul class="legend">
+        {usedDomains.map((d) => <li><span class="folder-dot" style={`background:${domainColor(d.id)}`} /> {t(`domain.${d.id}` as const)}</li>)}
+        <li><span class="edge-sample prerequisite" /> {t("graph.prerequisite")}</li>
+        <li><span class="edge-sample mention" /> {t("graph.mention")}</li>
+      </ul>
+    </div>
   </section>
 </Base>

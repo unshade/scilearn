@@ -6,11 +6,13 @@ const fr = {
   "site.tagline": "Comprendre les sciences, un concept à la fois.",
   "nav.concepts": "Concepts",
   "nav.graph": "Graphe",
+  "nav.menu": "Menu",
   "home.intro":
     "Chaque page est un concept : une pièce de science, avec ses prérequis, ses animations et ses exercices. Suivez les liens, ou explorez le graphe.",
   "home.openGraph": "Explorer le graphe",
   "home.count": "concepts",
   "concept.prerequisites": "Prérequis",
+  "concept.domain": "Domaine",
   "concept.noPrerequisites": "Aucun prérequis : un bon point de départ.",
   "concept.next": "Pour aller plus loin",
   "concept.backlinks": "Mentionné dans",

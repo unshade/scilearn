@@ -1,0 +1,50 @@
+---
+// Obsidian-like left side: an icon ribbon (views) and a file explorer (concepts by domain).
+import { useTranslations } from "../i18n/ui";
+import { loadConcepts } from "../lib/concepts";
+import { domains } from "../lib/domains";
+import { learningOrder } from "../lib/graph";
+
+const lang = Astro.currentLocale ?? "fr";
+const t = useTranslations(lang);
+const path = Astro.url.pathname;
+const { graph } = await loadConcepts(lang);
+const ordered = learningOrder(graph.nodes, new Intl.Collator(lang));
+const folders = domains
+  .map((d) => ({ id: d.id, color: d.color, concepts: ordered.filter((c) => c.domain === d.id) }))
+  .filter((f) => f.concepts.length > 0);
+const onGraph = path.startsWith(`/${lang}/graph`);
+---
+
+<nav class="ribbon" aria-label="Views">
+  <a href={`/${lang}/`} class="ribbon-btn" aria-current={!onGraph ? "page" : undefined} title={t("nav.concepts")} aria-label={t("nav.concepts")}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></svg>
+  </a>
+  <a href={`/${lang}/graph/`} class="ribbon-btn" aria-current={onGraph ? "page" : undefined} title={t("nav.graph")} aria-label={t("nav.graph")}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="8" r="2.5" /><circle cx="9" cy="18" r="2.5" /><path d="M8.2 7.2l7.5.6M7 8.4l1.4 7.2M16.3 9.9l-5.6 6.4" /></svg>
+  </a>
+</nav>
+
+<aside class="explorer" id="explorer" aria-label={t("nav.concepts")}>
+  <a class="vault-name" href={`/${lang}/`}>{t("site.name")}</a>
+  {
+    folders.map((f) => (
+      <details class="folder" open>
+        <summary>
+          <span class="folder-dot" style={`background:${f.color}`} />
+          {t(`domain.${f.id}` as "domain.math")}
+        </summary>
+        <ul>
+          {f.concepts.map((c) => {
+            const href = `/${lang}/concepts/${c.id}/`;
+            return (
+              <li>
+                <a href={href} aria-current={path === href ? "page" : undefined}>{c.title}</a>
+              </li>
+            );
+          })}
+        </ul>
+      </details>
+    ))
+  }
+</aside>

@@ -1,16 +1,18 @@
 ---
 import "katex/dist/katex.min.css";
-import "../styles/global.css";
+import "../styles/app.css";
+import Sidebar from "../components/Sidebar.astro";
 import { useTranslations } from "../i18n/ui";
 
 interface Props {
   title?: string;
   description?: string;
+  /** Full-bleed main area (graph view). */
+  wide?: boolean;
 }
 const lang = Astro.currentLocale ?? "fr";
 const t = useTranslations(lang);
-const { title, description = t("site.tagline") } = Astro.props;
-const path = Astro.url.pathname;
+const { title, description = t("site.tagline"), wide = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,16 +25,32 @@ const path = Astro.url.pathname;
     <title>{title ? `${title} · ${t("site.name")}` : t("site.name")}</title>
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href={`/${lang}/`}><span class="brand-mark">∂</span> {t("site.name")}</a>
-      <nav>
-        <a href={`/${lang}/`} aria-current={path === `/${lang}/` ? "page" : undefined}>{t("nav.concepts")}</a>
-        <a href={`/${lang}/graph/`} aria-current={path.startsWith(`/${lang}/graph`) ? "page" : undefined}>{t("nav.graph")}</a>
-      </nav>
-    </header>
-    <main>
-      <slot />
-    </main>
-    <footer class="site-footer">{t("site.name")} · v0</footer>
+    <div class="app">
+      <Sidebar />
+      <div class="workspace">
+        <header class="mobile-bar">
+          <button type="button" class="menu-btn" data-toggle-explorer aria-controls="explorer" aria-expanded="false" aria-label={t("nav.menu")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <span>{title ?? t("site.name")}</span>
+        </header>
+        <main class:list={["main", { wide }]}>
+          <slot />
+        </main>
+      </div>
+    </div>
+    <script>
+      const button = document.querySelector<HTMLButtonElement>("[data-toggle-explorer]");
+      const setOpen = (open: boolean) => {
+        document.body.classList.toggle("explorer-open", open);
+        button?.setAttribute("aria-expanded", String(open));
+      };
+      button?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setOpen(!document.body.classList.contains("explorer-open"));
+      });
+      // Tapping the note closes the drawer (phones).
+      document.querySelector(".workspace")?.addEventListener("click", () => setOpen(false));
+    </script>
   </body>
 </html>

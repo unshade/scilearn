@@ -10,15 +10,16 @@ Read `docs/adr/` first; this file is the short version. If you make a structural
 ./scripts/task concept:new -- <id>   # new concept skeleton (draft)
 ./scripts/task web:test              # vitest
 ./scripts/task web:check             # astro check + build (validates content and graph)
+./scripts/task web:e2e               # Playwright on the build (desktop + mobile)
 ./scripts/task generate lint test:cover k8s:validate   # Go
 ./scripts/task cluster:up && ./scripts/task dev        # kind + Tilt (web 4321, api 8081, pg 5433, UI 10351)
 ```
-Before finishing: `web:test`, `web:check`, and for Go changes `generate`, `lint`, `test:cover`; for deploy/Docker changes also `tilt ci` and curl the port-forwards.
+Before finishing: `web:test`, `web:check`, `web:e2e` (add/adjust a spec in `web/e2e/` for every user-visible change), and for Go changes `generate`, `lint`, `test:cover`; for deploy/Docker changes also `tilt ci` and curl the port-forwards.
 
 ## Content (ADR 0007, 0008, 0010)
 - One concept = one file `web/src/content/concepts/<lang>/<id>.mdx`; the file name is the id. Keep concepts small; split instead of growing a chapter.
 - Frontmatter: `title`, `summary`, `domain`, `tags`, `prerequisites` (ids, no cycles), `draft`.
-- Obsidian syntax: `[[id]]` / `[[id|text]]`, callouts `> [!definition] Title` (`theorem`, `property`, `proof`, `example`, `note`, `tip`, `warning`, `intuition`; `[!proof]-` folds), `$…$` / `$$…$$`.
+- Obsidian syntax: `[[id]]` / `[[id|text]]`, callouts `> [!definition] Title` (`theorem`, `property`, `proof`, `example`, `note`, `tip`, `warning`, `intuition`; `[!proof]-` folds), `$…$` inline. Display math: `$$` on its own line before and after (a one-line `$$…$$` renders inline).
 - Exercises need no import: `<Quiz>` + `<Choice correct>` + `<Explanation>`, `<NumericAnswer answer={…} tolerance={…} unit="…">`. Leave blank lines between JSX blocks and Markdown paragraphs.
 - Widgets are imported and hydrated: `import X from "../../../widgets/X"` then `<X client:visible />`.
 - A new domain (subject) = entry in `web/src/lib/domains.ts` + `domain.<id>` string in `web/src/i18n/ui.ts`.
@@ -27,6 +28,7 @@ Before finishing: `web:test`, `web:check`, and for Go changes `generate`, `lint`
 - Static site: no server code, no user state in v0 (no fetch to the API, no localStorage).
 - Widgets in `web/src/widgets/`, shared UI in `web/src/components/`. Maths/physics logic goes in `web/src/lib` as pure functions **with a vitest test**, never only inside a component.
 - Every UI string goes through `useTranslations` (`web/src/i18n/ui.ts`); no hard-coded French in components.
+- Layout is Obsidian-like and light only: icon ribbon + file explorer (`components/Sidebar.astro`), notes in the centre, graph view full-bleed (`<Base wide>`). Colours live in `styles/app.css` variables.
 - Keep phones in mind: `client:visible`, `frameloop="demand"` for idle 3D, layout computed at build time.
 
 ## Go (ADR 0001–0005)
