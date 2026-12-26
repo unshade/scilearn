@@ -20,6 +20,7 @@ const nodes = graph.nodes.map((n) => ({
   label: n.title,
   url: `/${lang}/concepts/${n.id}/`,
   color: domainColor(n.domain),
+  level: n.level,
   size: 8 + 2 * Math.sqrt(degree(n.id)),
   x: positions.get(n.id)!.x,
   y: positions.get(n.id)!.y,

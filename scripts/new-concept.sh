@@ -19,15 +19,30 @@ cat > "$file" <<EOF
 title: $id
 summary: Une phrase qui résume le concept.
 domain: math
+level: 0
 tags: []
 prerequisites: []
 draft: true
 ---
 
-Introduction : pourquoi ce concept existe, avec un lien vers un autre concept comme [[fonction]].
+Une ou deux phrases : la question à laquelle ce concept répond, avec un lien comme [[addition]].
+
+## Voir
+
+Ce qu'il faut essayer dans l'animation.
+
+{/* import Widget from "../../../widgets/Widget"; puis <Widget client:visible /> */}
+
+> [!simple]
+> L'idée en mots de tous les jours, sans symbole.
+
+> [!analogy] Une image
+> Une situation de la vie courante qui ressemble à ce concept.
+
+## La version abstraite
 
 > [!definition] $id
-> La définition, avec des maths : \$f(x) = x^2\$.
+> La définition précise, avec des maths : \$a + b\$.
 
 ## Exercices
 

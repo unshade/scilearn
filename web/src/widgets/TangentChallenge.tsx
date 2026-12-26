@@ -27,7 +27,7 @@ interface Props {
 
 /** Exercise: drag the point to where the tangent to the curve has the requested slope. */
 export default function TangentChallenge({ expr = "x^2", slope, tolerance = 0.15, start = -1.5, x = [-3, 3], y = [-1, 6], lang }: Props) {
-  const { t, num } = useLocale(lang);
+  const { t, live } = useLocale(lang);
   const f = useMemo(() => compile(parseOrThrow(expr)), [expr]);
   const { result, check } = useChallenge();
   const margin = (x[1] - x[0]) * 0.03;
@@ -36,7 +36,7 @@ export default function TangentChallenge({ expr = "x^2", slope, tolerance = 0.15
 
   const readouts = (
     <>
-      <Readout label={t("widget.slope")} tex={`f'(${num(point.x)}) = ${num(current)}`} />
+      <Readout width={15} label={t("widget.slope")} tex={`f'(${live(point.x, 2, { signed: true })}) = ${live(current, 2, { signed: true })}`} />
       <Button size="sm" onClick={() => check(Math.abs(current - slope) <= tolerance)}>
         {t("widget.check")}
       </Button>

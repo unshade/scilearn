@@ -1,0 +1,246 @@
+---
+title: Transformée de Fourier
+summary: Tout signal est une somme d'ondes simples ; la transformée de Fourier retrouve lesquelles, et en quelle quantité.
+domain: math
+level: 5
+tags: [analyse, signal, ondes]
+prerequisites: []
+---
+
+Un accord de guitare, c'est plusieurs notes jouées en même temps. L'oreille entend un seul son,
+mais un musicien sait dire quelles notes il contient. La **transformée de Fourier** fait la même
+chose avec n'importe quel signal (un son, une vibration, une image) : elle le décompose en ondes
+simples et dit **quelle quantité** de chaque fréquence il contient.
+
+## Voir
+
+### 1. Mélanger des ondes
+
+Chaque curseur règle une onde simple : sa **fréquence** (combien d'oscillations par seconde) et
+son **amplitude** (sa hauteur). En haut, leur somme ; en bas, le **spectre**, calculé à partir de
+la somme seule : une barre par fréquence présente, de la hauteur de son amplitude.
+
+import FrequencyMixer from "../../../widgets/FrequencyMixer";
+
+<FrequencyMixer client:visible />
+
+Même quand la courbe du haut devient compliquée, le spectre reste simple : il retrouve la recette.
+
+### 2. Enrouler un signal
+
+Comment retrouver les fréquences quand on ne connaît que la courbe ? On va **enrouler** le signal
+autour d'un point. Voici ce que ça veut dire, étape par étape.
+
+> [!analogy] Le stylo et le disque
+> Posez une feuille sur un tourne-disque qui tourne à vitesse constante, et tenez un stylo
+> au-dessus. Vous ne bougez le stylo que vers le centre ou vers le bord : plus le signal est
+> grand, plus vous l'écartez du centre ; quand il vaut 0, le stylo est au centre ; quand il est
+> négatif, vous passez de l'autre côté. Le dessin obtenu sur la feuille, c'est le signal enroulé.
+> La **vitesse d'enroulement**, c'est la vitesse du disque.
+
+import WindingExplainer from "../../../widgets/WindingExplainer";
+
+<WindingExplainer client:visible expr="cos(6pi t)" freq={1} />
+
+Le dessin ne garde rien de « gauche à droite » : un même signal donne un dessin différent pour
+chaque vitesse du disque. Le **centre** du dessin (la moyenne de tous ses points) résume ce dessin
+en un seul point.
+
+### 3. La machine à enrouler
+
+On essaie maintenant toutes les vitesses, et on regarde à chaque fois où est le centre (la flèche
+rouge).
+
+import WindingMachine from "../../../widgets/WindingMachine";
+
+<WindingMachine client:visible expr="cos(6pi t)" freq={1} />
+
+Faites varier la vitesse, ou appuyez sur **Balayer**. Presque toujours, le dessin tourne tout
+autour du point et son centre reste près de zéro. Mais quand la vitesse d'enroulement est égale à
+la fréquence du signal (ici 3 tours par seconde), les bosses du signal tombent toujours du même
+côté : le dessin penche et le centre s'éloigne. La courbe de droite, la distance du centre pour
+chaque vitesse, **c'est** la transformée de Fourier.
+
+> [!simple]
+> Un signal compliqué est une **recette** : un peu de cette onde, beaucoup de celle-là. La
+> transformée de Fourier lit la recette. Pour savoir si une fréquence est dans le signal, on
+> l'enroule à cette vitesse : si la fréquence y est, le dessin penche d'un côté.
+
+> [!analogy] Le smoothie et le prisme
+> Retrouver les fruits d'un smoothie, ou séparer la lumière blanche en couleurs avec un prisme :
+> le mélange est le signal, la liste des ingrédients avec leurs quantités est son spectre.
+
+### 4. Pourquoi une bosse, et pas un seul trait ?
+
+Le signal ne contient **qu'une** fréquence, 3. Pourtant la courbe de droite n'est pas un trait
+fin à 3 : c'est une bosse, avec de petites vagues autour. À 2,9 tours par seconde, le centre est
+presque aussi loin qu'à 3. Pourquoi ?
+
+Parce que la machine ne **regarde le signal que pendant un temps limité**, ici 2 secondes. Elle
+ne voit pas ce qui se passe avant ni après.
+
+> [!analogy] Deux coureurs sur une piste
+> Un coureur fait 3 tours par seconde, un autre 2,9. Au bout de 2 secondes, le second n'a pris
+> que 0,2 tour de retard : ils sont encore presque côte à côte. Pour qu'il ait un tour complet de
+> retard, il faut **10 secondes**. Si on ne les regarde que 2 secondes, on ne peut presque pas
+> dire qu'ils vont à des vitesses différentes.
+
+C'est la même chose dans la machine. Enroulé à 2,9 au lieu de 3, le dessin glisse un peu à
+chaque tour : il prend **0,1 tour de retard par seconde**. En 2 secondes, il n'a glissé que de
+0,2 tour : ses bosses sont encore presque toutes du même côté, le dessin penche, le centre est
+loin de 0.
+
+Le centre ne revient **exactement** à 0 que lorsque le dessin a glissé d'un nombre **entier** de
+tours : ses bosses sont alors réparties tout autour, et elles s'équilibrent. Avec 2 secondes, un
+tour de glissement demande 0,5 tour par seconde d'écart : c'est pour ça que la courbe touche 0 à
+2,5 et à 3,5. Entre deux, il reste un morceau de tour qui penche : ce sont les petites vagues.
+
+Allongez la durée d'observation : la bosse devient plus étroite.
+
+<WindingMachine client:visible expr="cos(6pi t)" freq={2.9} maxDuration={8} />
+
+| Vitesse d'enroulement | 2,5 | 2,75 | 2,9 | 3 |
+|---|---|---|---|---|
+| Distance du centre, en regardant 2 s | 0 | 0,30 | 0,46 | 0,5 |
+| Distance du centre, en regardant 8 s | 0 | 0 | 0,12 | 0,5 |
+
+> [!simple]
+> Une seule fréquence donne une bosse, pas un trait, parce qu'on n'écoute le signal **qu'un
+> moment**. Deux fréquences proches ont besoin de temps pour se séparer : plus on écoute
+> longtemps, plus la bosse est fine. Si on pouvait écouter le signal pour toujours, la bosse
+> deviendrait un trait parfaitement fin, exactement à 3.
+
+C'est pour ça qu'un accordeur de guitare attend un peu avant d'afficher la note : pour distinguer
+deux notes qui ne diffèrent que de 1 vibration par seconde, il faut écouter environ 1 seconde.
+
+## La version abstraite
+
+On écrit les rotations avec les nombres complexes : $e^{i\theta} = \cos\theta + i\sin\theta$ est
+le point d'angle $\theta$ sur le cercle de rayon 1. À l'instant $t$, le disque qui fait $\xi$ tours
+par seconde a tourné de $\xi t$ tours, soit l'angle $-2\pi \xi t$ (sens des aiguilles d'une
+montre) : la direction de l'aiguille est $e^{-2\pi i \xi t}$. Sa longueur est la valeur du
+signal $f(t)$. Le bout de l'aiguille, le stylo, est donc au point
+
+$$
+f(t)\, e^{-2\pi i \xi t}
+$$
+
+C'est exactement ce qu'on a dessiné : l'enroulement.
+
+> [!definition] Transformée de Fourier
+> Pour un signal $f$, sa transformée de Fourier est la fonction
+> $$
+> \hat f(\xi) = \int_{-\infty}^{+\infty} f(t)\, e^{-2\pi i \xi t}\, \mathrm{d}t
+> $$
+> $f(t)\,e^{-2\pi i \xi t}$ est le signal enroulé à $\xi$ tours par seconde ; l'intégrale additionne
+> tous ses points (la machine en fait la **moyenne** sur la durée observée, d'où le centre).
+> $|\hat f(\xi)|$ mesure la quantité de fréquence $\xi$ dans le signal.
+
+> [!theorem] On peut revenir en arrière (inversion)
+> Sous de bonnes hypothèses sur $f$, la recette suffit à refaire le signal :
+> $$
+> f(t) = \int_{-\infty}^{+\infty} \hat f(\xi)\, e^{2\pi i \xi t}\, \mathrm{d}\xi
+> $$
+> C'est une somme (continue) d'ondes de fréquence $\xi$, chacune avec la quantité $\hat f(\xi)$.
+
+> [!proof]- Pourquoi l'enroulement détecte une fréquence
+> Prenons $f(t) = \cos(2\pi \nu t) = \tfrac12\big(e^{2\pi i \nu t} + e^{-2\pi i \nu t}\big)$, observé sur
+> une durée $T$ contenant un nombre entier de périodes. Enroulé à la vitesse $\xi$ :
+> $$
+> f(t)\,e^{-2\pi i \xi t} = \tfrac12 e^{2\pi i (\nu - \xi) t} + \tfrac12 e^{-2\pi i (\nu + \xi) t}
+> $$
+> Chaque terme tourne à vitesse constante ; sa moyenne sur un nombre entier de tours est nulle.
+> Sauf si $\xi = \nu$ : le premier terme ne tourne plus, il vaut $\tfrac12$. Le centre est donc à
+> distance $\tfrac12$ (la moitié de l'amplitude) pour $\xi = \nu$, et près de 0 ailleurs.
+
+> [!property] Durée d'observation et largeur du pic
+> On observe $f(t) = \cos(2\pi \nu t)$ pendant une durée $T$, et on l'enroule à la vitesse
+> $\xi = \nu + \Delta$, un peu à côté de la vraie fréquence. Le centre du dessin est à la distance
+> $$
+> |c(\xi)| \approx \frac12 \left| \frac{\sin(\pi \Delta T)}{\pi \Delta T} \right|
+> $$
+> - $\Delta T$ est le **nombre de tours de glissement** pendant l'observation.
+> - Le centre vaut 0 quand $\Delta T$ est un entier non nul : $\xi = \nu \pm \tfrac1T, \nu \pm \tfrac2T, \dots$
+> - La bosse principale va de $\nu - \tfrac1T$ à $\nu + \tfrac1T$ : sa largeur est $\tfrac2T$.
+>   Observer 4 fois plus longtemps la rend 4 fois plus fine.
+> - Pour séparer deux fréquences écartées de $\Delta$, il faut observer environ $\tfrac1\Delta$ secondes.
+>
+> La définition avec $\int_{-\infty}^{+\infty}$ correspond à une observation **infinie** : la bosse
+> devient infiniment fine, un seul trait à $\nu$.
+
+> [!proof]- D'où vient cette formule
+> On écrit $\cos(2\pi\nu t) = \tfrac12 e^{2\pi i \nu t} + \tfrac12 e^{-2\pi i \nu t}$. Enroulé à
+> $\xi = \nu + \Delta$, le premier terme devient $\tfrac12 e^{-2\pi i \Delta t}$ : un point qui fait
+> $\Delta$ tours par seconde, le glissement. Le second tourne vite (à $2\nu + \Delta$) et sa moyenne
+> est petite ; on le néglige. La moyenne du premier sur $[0, T]$ est
+> $$
+> \frac{1}{T}\int_0^T \tfrac12 e^{-2\pi i \Delta t}\, \mathrm{d}t
+> = \frac12 \cdot \frac{1 - e^{-2\pi i \Delta T}}{2\pi i \Delta T}
+> $$
+> Or $|1 - e^{-i\theta}| = 2|\sin(\theta/2)|$, avec $\theta = 2\pi\Delta T$. Le module vaut donc
+> $\tfrac12 \cdot \dfrac{2|\sin(\pi \Delta T)|}{2\pi |\Delta| T} = \tfrac12 \left|\dfrac{\sin(\pi \Delta T)}{\pi \Delta T}\right|$.
+
+> [!note] En pratique : la transformée discrète
+> Un ordinateur ne connaît qu'une liste de $N$ valeurs $x_0, \dots, x_{N-1}$. Il calcule
+> $$
+> X_k = \sum_{n=0}^{N-1} x_n\, e^{-2\pi i k n / N}
+> $$
+> L'algorithme **FFT** (transformée de Fourier rapide) le fait en environ $N \log N$ opérations
+> au lieu de $N^2$ : c'est ce qui rend possibles le MP3, le JPEG, le Wi-Fi ou l'IRM.
+
+## Exercices
+
+<Quiz>
+  On enroule un signal à la vitesse $\xi$ et le centre du dessin reste exactement à l'origine. Qu'en
+  conclut-on ?
+
+  <Choice>Le signal contient la fréquence $\xi$</Choice>
+  <Choice correct>Le signal ne contient pas la fréquence $\xi$</Choice>
+  <Choice>Le signal est nul</Choice>
+
+  <Explanation>Le dessin est équilibré tout autour de l'origine : aucune onde de fréquence $\xi$ ne le fait pencher, donc $\hat f(\xi) = 0$.</Explanation>
+</Quiz>
+
+<Quiz>
+  Sur le mélangeur, on double l'amplitude d'une onde sans toucher à sa fréquence. Dans le spectre…
+
+  <Choice>une barre apparaît à la fréquence double</Choice>
+  <Choice correct>la barre de cette fréquence double de hauteur</Choice>
+  <Choice>rien ne change</Choice>
+
+  <Explanation>La transformée est linéaire : deux fois plus d'une onde, c'est deux fois plus de cette fréquence, au même endroit.</Explanation>
+</Quiz>
+
+<NumericAnswer answer={0.5} tolerance={0.05} unit="tours/s">
+  On observe un signal pendant $T = 4$ secondes. Quelle est la largeur de la bosse d'une
+  fréquence, d'un zéro à l'autre ?
+
+  <Explanation>La largeur est $\tfrac2T = \tfrac24 = 0{,}5$ tour par seconde : le centre revient à 0 dès qu'on glisse d'un tour entier en 4 s, soit 0,25 tour par seconde de chaque côté.</Explanation>
+</NumericAnswer>
+
+<Quiz>
+  Deux notes ne diffèrent que de 0,5 vibration par seconde. Combien de temps faut-il les écouter,
+  environ, pour les distinguer ?
+
+  <Choice>0,5 seconde</Choice>
+  <Choice correct>2 secondes</Choice>
+  <Choice>Ça ne dépend pas du temps</Choice>
+
+  <Explanation>Il faut que l'une prenne un tour entier de retard sur l'autre : à 0,5 tour par seconde, cela prend $\tfrac{1}{0{,}5} = 2$ secondes.</Explanation>
+</Quiz>
+
+Ce signal cache deux fréquences (la formule est masquée). Utilisez la machine pour les trouver.
+
+<WindingMachine client:visible expr="cos(4pi t) + 0.6cos(10pi t)" hideFormula freq={0.5} />
+
+<NumericAnswer answer={2} tolerance={0.15}>
+  Quelle est la plus petite fréquence cachée (en tours par seconde) ?
+
+  <Explanation>Le centre s'éloigne une première fois à 2 tours par seconde : $\cos(4\pi t) = \cos(2\pi \cdot 2\, t)$.</Explanation>
+</NumericAnswer>
+
+<NumericAnswer answer={5} tolerance={0.15}>
+  Et la plus grande ?
+
+  <Explanation>Le deuxième pic est à 5, plus bas car cette onde a une amplitude plus petite (0,6).</Explanation>
+</NumericAnswer>

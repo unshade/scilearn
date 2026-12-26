@@ -31,6 +31,7 @@ async function load(lang: string): Promise<LocaleConcepts> {
     title: e.data.title,
     summary: e.data.summary,
     domain: e.data.domain,
+    level: e.data.level,
     prerequisites: e.data.prerequisites,
     links: linkedIds(e.body ?? ""),
   }));

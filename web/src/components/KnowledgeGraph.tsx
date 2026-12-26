@@ -9,6 +9,8 @@ export interface GraphNodeData {
   label: string;
   url: string;
   color: string;
+  /** Difficulty level (lib/levels), for future roadmap views. */
+  level: number;
   size: number;
   x: number;
   y: number;

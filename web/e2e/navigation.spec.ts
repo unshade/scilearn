@@ -1,6 +1,6 @@
 import { expect, isMobile, test } from "./fixtures";
 
-const concepts = ["Fonction", "Limite", "Dérivée", "Vecteur", "Vitesse", "Accélération", "Mouvement d'un projectile"];
+const concepts = ["Addition", "Transformée de Fourier"];
 
 test("root redirects to the default locale", async ({ page }) => {
   await page.goto("/");
@@ -14,7 +14,8 @@ test("the explorer lists every concept, grouped by domain", async ({ page }) => 
   if (isMobile(page)) await page.getByRole("button", { name: "Menu" }).click();
   const explorer = page.locator("#explorer");
 
-  await expect(explorer.locator("summary")).toHaveText([/Mathématiques/, /Physique/]);
+  await expect(explorer.locator(":scope > details > summary")).toHaveText([/Mathématiques/]);
+  await expect(explorer.locator(".level-folder > summary")).toHaveText(["Niveau 0", "Niveau 5"]);
   for (const title of concepts) await expect(explorer.getByRole("link", { name: title, exact: true })).toBeVisible();
 });
 
@@ -22,10 +23,10 @@ test("explorer and ribbon navigate and mark the current page", async ({ page }) 
   await page.goto("/fr/");
   if (isMobile(page)) await page.getByRole("button", { name: "Menu" }).click();
 
-  await page.locator("#explorer").getByRole("link", { name: "Dérivée" }).click();
+  await page.locator("#explorer").getByRole("link", { name: "Addition" }).click();
 
-  await expect(page).toHaveURL(/\/fr\/concepts\/derivee\/$/);
-  await expect(page.locator("#explorer a[aria-current=page]")).toHaveText("Dérivée");
+  await expect(page).toHaveURL(/\/fr\/concepts\/addition\/$/);
+  await expect(page.locator("#explorer a[aria-current=page]")).toHaveText("Addition");
   if (isMobile(page)) await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Graphe", exact: true }).first().click();
   await expect(page).toHaveURL(/\/fr\/graph\/$/);
@@ -36,7 +37,7 @@ test("mobile: the menu button toggles the explorer", async ({ page }) => {
   test.skip(!isMobile(page), "mobile only");
   await page.goto("/fr/");
   const explorer = page.locator("#explorer");
-  const link = explorer.getByRole("link", { name: "Vitesse" });
+  const link = explorer.getByRole("link", { name: "Addition", exact: true });
 
   await expect(link).not.toBeInViewport();
   await page.getByRole("button", { name: "Menu" }).click();
@@ -57,4 +58,12 @@ test.describe("404", () => {
     expect(res?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
   });
+});
+
+test("the explorer links to the source code and its license", async ({ page }) => {
+  await page.goto("/fr/");
+  if (isMobile(page)) await page.getByRole("button", { name: "Menu" }).click();
+  const explorer = page.locator("#explorer");
+  await expect(explorer.getByRole("link", { name: "Code source" })).toHaveAttribute("href", "https://github.com/unshade/scilearn");
+  await expect(explorer.getByRole("link", { name: "AGPL-3.0" })).toHaveAttribute("href", /LICENSE$/);
 });

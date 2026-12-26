@@ -10,4 +10,6 @@ export const palette = {
   /** The result / the thing being taught (tangent, sum). */
   result: Theme.green,
   wrong: Theme.red,
+  /** Background reference (target shapes, guides). */
+  muted: "#d4d4d4",
 };

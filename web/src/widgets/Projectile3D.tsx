@@ -26,7 +26,7 @@ interface Props {
 
 /** 3D projectile launch: tune speed, angle and gravity; watch the ball and the formulas. */
 export default function Projectile3D({ lang, speed = 20, angle = 45, gravity = 9.81, target, tolerance = 1, fixedSpeed }: Props) {
-  const { t, num } = useLocale(lang);
+  const { t, num, live } = useLocale(lang);
   const [v0, setV0] = useState(fixedSpeed ?? speed);
   const [angleDeg, setAngle] = useState(angle);
   const [g, setG] = useState(gravity);
@@ -64,9 +64,9 @@ export default function Projectile3D({ lang, speed = 20, angle = 45, gravity = 9
   );
   const readouts = (
     <>
-      <Readout label={t("widget.range")} tex={`R = \\dfrac{v_0^2 \\sin 2\\theta}{g} = ${num(R, 1)}\\ \\text{m}`} />
-      <Readout label={t("widget.maxHeight")} tex={`H = \\dfrac{v_0^2 \\sin^2 \\theta}{2g} = ${num(maxHeight(p), 1)}\\ \\text{m}`} />
-      <Readout label={t("widget.flightTime")} tex={`T = ${num(flightTime(p), 2)}\\ \\text{s}`} />
+      <Readout label={t("widget.range")} tex={`R = \\dfrac{v_0^2 \\sin 2\\theta}{g} = ${live(R, 1)}\\ \\text{m}`} />
+      <Readout label={t("widget.maxHeight")} tex={`H = \\dfrac{v_0^2 \\sin^2 \\theta}{2g} = ${live(maxHeight(p), 1)}\\ \\text{m}`} />
+      <Readout label={t("widget.flightTime")} tex={`T = ${live(flightTime(p), 2)}\\ \\text{s}`} />
       {target !== undefined && landed && (
         <Feedback result={hit} ok={t("widget.hit")} ko={`${t("widget.miss")} ${num(Math.abs(R - target), 1)} m`} />
       )}

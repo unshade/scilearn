@@ -1,0 +1,19 @@
+---
+// "Niveau 2" with a small gauge. Only the number: no ages, no school stage (ADR 0016).
+import { useTranslations } from "../i18n/ui";
+import { maxLevel } from "../lib/levels";
+
+interface Props {
+  level: number;
+}
+const { level } = Astro.props;
+const t = useTranslations(Astro.currentLocale);
+const label = t("level.label").replace("{n}", String(level));
+---
+
+<span class="level-badge" data-level={level}>
+  <span class="level-gauge" aria-hidden="true">
+    {Array.from({ length: maxLevel + 1 }, (_, i) => <span class:list={["level-pip", { on: i <= level }]} />)}
+  </span>
+  <span>{label}</span>
+</span>

@@ -1,0 +1,83 @@
+---
+title: Addition
+summary: Réunir deux groupes et compter le tout ; ou avancer sur la droite des nombres.
+domain: math
+level: 0
+tags: [opérations]
+prerequisites: []
+---
+
+Trois pommes dans un panier, quatre dans un autre : combien en tout ? L'**addition** répond à
+cette question. On peut la voir de deux façons, et elles donnent toujours le même résultat.
+
+## Voir
+
+**Réunir.** Les deux groupes se rejoignent, puis on compte le tout. À la dernière étape, on les
+range dans l'autre sens : le total ne change pas.
+
+import Combine from "../../../widgets/Combine";
+
+<Combine client:visible a={3} b={4} />
+
+**Avancer.** Sur la droite des nombres (les nombres rangés dans l'ordre, un pas entre chacun),
+on part du premier nombre et on avance d'autant de pas que le second.
+
+import NumberLineJumps from "../../../widgets/NumberLineJumps";
+
+<NumberLineJumps client:visible start={3} step={4} />
+
+> [!simple]
+> Additionner, c'est **mettre ensemble**. $3 + 4$, c'est trois objets et encore quatre : on
+> obtient sept. Le signe $+$ se lit « plus », le résultat s'appelle la **somme**.
+
+> [!tip] Astuce de calcul
+> Pour $3 + 8$, partez du plus grand : $8 + 3$, c'est seulement trois pas après 8. On arrive
+> à 11. C'est permis, car l'ordre ne change pas le total.
+
+## La version abstraite
+
+> [!definition] Addition
+> Si $A$ et $B$ sont deux ensembles **sans élément commun**, avec $|A| = a$ et $|B| = b$, alors
+> $$
+> a + b = |A \cup B|
+> $$
+> Sur la droite des nombres : $a + b$ est la position atteinte en partant de $a$ et en faisant
+> $b$ pas vers la droite.
+
+> [!theorem] Propriétés de l'addition
+> Pour tous entiers naturels $a$, $b$, $c$ :
+> - **commutativité** : $a + b = b + a$ ;
+> - **associativité** : $(a + b) + c = a + (b + c)$ ;
+> - **élément neutre** : $a + 0 = a$.
+
+> [!proof]- Pourquoi l'ordre ne compte pas
+> $A \cup B$ et $B \cup A$ sont le même ensemble : réunir dans un sens ou dans l'autre donne les
+> mêmes objets, donc le même nombre d'objets.
+
+L'opération inverse, qui défait une addition, est la **soustraction** : enlever au lieu d'ajouter.
+
+## Exercices
+
+<NumericAnswer answer={8}>
+  Combien de points en tout ?
+
+  <Dots count={5} more={3} />
+
+  <Explanation>5 bleus et 3 orange : $5 + 3 = 8$.</Explanation>
+</NumericAnswer>
+
+<NumericAnswer answer={13}>
+  Calculez $4 + 9$ (astuce : partez de 9).
+
+  <Explanation>$9 + 4$ : 10, 11, 12, 13. Donc $4 + 9 = 13$.</Explanation>
+</NumericAnswer>
+
+<Quiz>
+  Laquelle de ces égalités est vraie pour **tous** les nombres $a$ et $b$ ?
+
+  <Choice correct>$a + b = b + a$</Choice>
+  <Choice>$a + b = a$</Choice>
+  <Choice>$a + 1 = a$</Choice>
+
+  <Explanation>C'est la commutativité. $a + b = a$ n'est vrai que si $b = 0$.</Explanation>
+</Quiz>

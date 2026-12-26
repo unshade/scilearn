@@ -6,6 +6,7 @@ export interface ConceptMeta {
   title: string;
   summary: string;
   domain: string;
+  level: number;
   prerequisites: string[];
   links: string[];
 }
@@ -36,6 +37,8 @@ export function buildGraph(concepts: ConceptMeta[]): { graph: ConceptGraph; erro
       else if (!ids.has(p)) errors.push(`${c.id}: unknown prerequisite "${p}"`);
       else {
         edges.push({ source: p, target: c.id, kind: "prerequisite" });
+        const pl = concepts.find((x) => x.id === p)!.level;
+        if (pl > c.level) errors.push(`${c.id}: prerequisite "${p}" is level ${pl}, above this concept's level ${c.level}`);
         prereqPairs.add(`${p}|${c.id}`).add(`${c.id}|${p}`);
       }
     }
@@ -85,7 +88,7 @@ export function backlinksOf(graph: ConceptGraph, id: string): string[] {
 }
 
 /**
- * Concepts in learning order: every concept comes after its prerequisites; ties are broken by
+ * Concepts in learning order: by level, then every concept after its prerequisites, then by
  * title so the order is stable. Assumes a validated (acyclic) graph.
  */
 export function learningOrder(concepts: ConceptMeta[], collator = new Intl.Collator("fr")): ConceptMeta[] {
@@ -98,5 +101,5 @@ export function learningOrder(concepts: ConceptMeta[], collator = new Intl.Colla
     depth.set(id, d);
     return d;
   };
-  return [...concepts].sort((a, b) => depthOf(a.id) - depthOf(b.id) || collator.compare(a.title, b.title));
+  return [...concepts].sort((a, b) => a.level - b.level || depthOf(a.id) - depthOf(b.id) || collator.compare(a.title, b.title));
 }

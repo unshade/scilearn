@@ -9,3 +9,8 @@ export function round(x: number, digits = 2): number {
 export function fmt(x: number, lang = "fr", digits = 2): string {
   return new Intl.NumberFormat(lang, { maximumFractionDigits: digits, minimumFractionDigits: 0 }).format(round(x, digits) + 0);
 }
+
+/** Always exactly `digits` decimals ("0,50", "2,00"): live values keep the same width. */
+export function fixed(x: number, lang = "fr", digits = 2): string {
+  return new Intl.NumberFormat(lang, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(round(x, digits) + 0);
+}

@@ -18,18 +18,18 @@ interface Props {
 
 /** Two draggable vectors and their sum (parallelogram rule). */
 export default function VectorAddition({ u: u0 = [3, 1], v: v0 = [1, 2], x = [-2, 6], y = [-2, 5], lang }: Props) {
-  const { t, num } = useLocale(lang);
+  const { t, live } = useLocale(lang);
   const u = useMovablePoint(u0, { color: palette.handle });
   const v = useMovablePoint(v0, { color: palette.secondary });
   const sum: Vec = [u.x + v.x, u.y + v.y];
-  const coords = ([a, b]: Vec) => `(${num(a, 1)}\\,;\\,${num(b, 1)})`;
+  const coords = ([a, b]: Vec) => `(${live(a, 1, { signed: true })}\\,;\\,${live(b, 1, { signed: true })})`;
 
   const readouts = (
     <>
       <span className="muted">{t("widget.dragHint")}</span>
-      <Readout tex={`\\vec u = ${coords(u.point)}`} />
-      <Readout tex={`\\vec v = ${coords(v.point)}`} />
-      <Readout tex={`\\vec u + \\vec v = ${coords(sum)},\\ \\lVert \\vec u + \\vec v \\rVert = ${num(Math.hypot(...sum))}`} />
+      <Readout width={9} tex={`\\vec u = ${coords(u.point)}`} />
+      <Readout width={9} tex={`\\vec v = ${coords(v.point)}`} />
+      <Readout tex={`\\vec u + \\vec v = ${coords(sum)},\\ \\lVert \\vec u + \\vec v \\rVert = ${live(Math.hypot(...sum))}`} />
     </>
   );
 

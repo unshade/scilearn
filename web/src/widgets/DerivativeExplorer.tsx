@@ -26,7 +26,7 @@ interface Props {
 
 /** Drag a point on the curve and shrink h: the secant turns into the tangent. */
 export default function DerivativeExplorer({ functions = ["x^2", "x^3 - 3x", "sin(x)"], x = [-3, 3], y = [-3, 5], a: a0 = 1, h: h0 = 1.5, lang }: Props) {
-  const { t, num } = useLocale(lang);
+  const { t, live } = useLocale(lang);
   const key = functions.join("|"); // stable even when the array literal is recreated
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const fns = useMemo(() => functions.map((src) => ({ src, tex: toTex(parseOrThrow(src)), f: compile(parseOrThrow(src)) })), [key]);
@@ -57,7 +57,7 @@ export default function DerivativeExplorer({ functions = ["x^2", "x^3 - 3x", "si
                 <Tex>{`f(x) = ${fn.tex}`}</Tex>
               </SelectValue>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent position="popper">
               {fns.map((f, i) => (
                 <SelectItem key={f.src} value={String(i)}>
                   <Tex>{`f(x) = ${f.tex}`}</Tex>
@@ -67,13 +67,13 @@ export default function DerivativeExplorer({ functions = ["x^2", "x^3 - 3x", "si
           </Select>
         </div>
       )}
-      <Slider label="h" value={h} min={0.01} max={2} step={0.01} format={(v) => num(v)} onChange={setH} />
+      <Slider label="h" value={h} min={0.01} max={2} step={0.01} format={(v) => live(v)} onChange={setH} />
     </>
   );
   const readouts = (
     <>
-      <Readout className="secant" label={t("widget.secant")} tex={`\\dfrac{f(a+h)-f(a)}{h} = ${num(secantSlope(fn.f, a, h))}`} />
-      <Readout className="tangent" label={t("widget.tangent")} tex={`f'(${num(a)}) = ${num(derivativeAt(fn.f, a))}`} />
+      <Readout className="secant" width={17} label={t("widget.secant")} tex={`\\dfrac{f(a+h)-f(a)}{h} = ${live(secantSlope(fn.f, a, h), 2, { signed: true })}`} />
+      <Readout className="tangent" label={t("widget.tangent")} tex={`f'(${live(a, 2, { signed: true })}) = ${live(derivativeAt(fn.f, a), 2, { signed: true })}`} />
     </>
   );
 
