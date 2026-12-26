@@ -12,11 +12,22 @@ température selon l'altitude, un prix selon la quantité…
 > [!definition] Fonction
 > Une fonction $f$ définie sur un ensemble $D \subset \mathbb{R}$ associe à chaque $x \in D$
 > **un unique** réel, noté $f(x)$ et appelé l'image de $x$.
-> $$f : D \to \mathbb{R}, \quad x \mapsto f(x)$$
+> $$
+> f : D \to \mathbb{R}, \quad x \mapsto f(x)
+> $$
 
 > [!example] La fonction carré
 > $f(x) = x^2$ associe $9$ à $3$, et aussi $9$ à $-3$ : deux entrées peuvent avoir la même
 > image, mais une entrée n'a jamais deux images.
+
+## La machine en action
+
+Regardez $x$ entrer dans la machine $f(x) = x^2 + 2x$, puis remplacez-le par un nombre.
+Changez la valeur de $x$ pour voir d'autres images.
+
+import FunctionMachine from "../../../widgets/FunctionMachine";
+
+<FunctionMachine client:visible expr="x^2 + 2x" value={3} />
 
 ## Représentation graphique
 

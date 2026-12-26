@@ -1,6 +1,7 @@
 import Graph from "graphology";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Sigma from "sigma";
+import { Input } from "@/components/ui/input";
 import { extremityArrow } from "sigma/rendering";
 
 export interface GraphNodeData {
@@ -42,7 +43,7 @@ export default function KnowledgeGraph({ nodes, edges, searchLabel }: Props) {
         graph.addEdge(e.source, e.target, {
           kind: e.kind,
           size: e.kind === "prerequisite" ? 2 : 1,
-          color: e.kind === "prerequisite" ? "#94a3b8" : "#cbd5e1",
+          color: e.kind === "prerequisite" ? "#9ca3af" : "#d4d4d8",
         });
       }
     }
@@ -73,7 +74,7 @@ export default function KnowledgeGraph({ nodes, edges, searchLabel }: Props) {
           opacity: { when: (_a, state, gs) => gs.hasHighlighted && !state.isHighlighted, then: 0.08, else: 1 },
         },
       },
-      settings: { itemSizesReference: "screen", labelDensity: 1, stagePadding: 40, gestureTarget: "shared", enableNodeDrag: false },
+      settings: { itemSizesReference: "screen", labelDensity: 1, stagePadding: 80, gestureTarget: "shared", enableNodeDrag: false },
     });
     sigmaRef.current = sigma;
 
@@ -115,7 +116,7 @@ export default function KnowledgeGraph({ nodes, edges, searchLabel }: Props) {
 
   return (
     <div className="knowledge-graph">
-      <input
+      <Input
         className="graph-search"
         type="search"
         list="concept-names"

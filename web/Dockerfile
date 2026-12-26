@@ -16,12 +16,13 @@ FROM ghcr.io/static-web-server/static-web-server:2.44.4@sha256:9816c7236b4ff2b59
 FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
 COPY --from=sws /static-web-server /static-web-server
 COPY --from=build /app/dist /public
+COPY sws.toml /etc/sws.toml
 ENV SERVER_HOST=0.0.0.0 \
     SERVER_PORT=4321 \
     SERVER_ROOT=/public \
     SERVER_HEALTH=true \
     SERVER_COMPRESSION=true \
-    SERVER_CACHE_CONTROL_HEADERS=true \
+    SERVER_CONFIG_FILE=/etc/sws.toml \
     SERVER_SECURITY_HEADERS=true \
     SERVER_ERROR_PAGE_404=/public/404.html \
     SERVER_LOG_LEVEL=info

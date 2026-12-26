@@ -1,8 +1,19 @@
 ---
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
 interface Props {
   correct?: boolean;
 }
 const { correct = false } = Astro.props;
+// shadcn outline button, full width; the quiz script sets data-state=correct|wrong.
+const classes = cn(
+  buttonVariants({ variant: "outline" }),
+  "my-1.5 flex h-auto w-full justify-start whitespace-normal py-2 text-left text-base font-normal",
+  "data-[state=correct]:border-success data-[state=correct]:bg-success/5",
+  "data-[state=wrong]:border-destructive data-[state=wrong]:bg-destructive/5",
+  "disabled:opacity-100",
+);
 ---
 
-<button type="button" class="choice" data-choice data-correct={correct ? "" : undefined}><slot /></button>
+<button type="button" class={classes} data-choice data-correct={correct ? "" : undefined}><slot /></button>

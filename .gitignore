@@ -16,3 +16,5 @@ bin/
 .vscode/
 tilt_modules/
 *.tsbuildinfo
+playwright-report/
+test-results/

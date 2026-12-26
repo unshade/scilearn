@@ -1,15 +1,16 @@
 ---
 // Multiple-choice question. Children: the question (Markdown/math), <Choice> items, an
 // optional <Explanation>. Checked in the browser only; nothing is stored.
+import { buttonVariants } from "@/components/ui/button";
 import { useTranslations } from "../../i18n/ui";
 const t = useTranslations(Astro.currentLocale);
 ---
 
 <div class="exercise quiz" data-quiz data-ok={t("quiz.correct")} data-ko={t("quiz.wrong")}>
   <slot />
-  <div class="exercise-footer">
+  <div class="exercise-footer flex items-center justify-between gap-3">
     <p class="feedback" data-feedback aria-live="polite"></p>
-    <button type="button" class="link-button" data-retry hidden>{t("quiz.retry")}</button>
+    <button type="button" class={buttonVariants({ variant: "ghost", size: "sm" })} data-retry hidden>{t("quiz.retry")}</button>
   </div>
 </div>
 
@@ -22,7 +23,7 @@ const t = useTranslations(Astro.currentLocale);
     for (const choice of choices) {
       choice.addEventListener("click", () => {
         const ok = choice.hasAttribute("data-correct");
-        choice.classList.add(ok ? "is-correct" : "is-wrong");
+        choice.dataset.state = ok ? "correct" : "wrong";
         feedback.textContent = (ok ? quiz.dataset.ok : quiz.dataset.ko) ?? "";
         feedback.className = `feedback ${ok ? "ok" : "ko"}`;
         if (ok) {
@@ -35,7 +36,7 @@ const t = useTranslations(Astro.currentLocale);
     retry.addEventListener("click", () => {
       for (const c of choices) {
         c.disabled = false;
-        c.classList.remove("is-correct", "is-wrong");
+        delete c.dataset.state;
       }
       if (explanation) explanation.hidden = true;
       feedback.textContent = "";

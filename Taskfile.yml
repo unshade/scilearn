@@ -115,6 +115,10 @@ tasks:
     desc: Typecheck + build web (the build validates every concept and the graph)
     dir: web
     cmds: [pnpm typecheck, pnpm build]
+  web:e2e:
+    desc: Playwright e2e tests on the production build (desktop + mobile Chromium)
+    dir: web
+    cmds: [pnpm build, pnpm e2e]
   concept:new:
     desc: "New concept skeleton: task concept:new -- <id> [lang=fr]"
     cmds: ["./scripts/new-concept.sh {{.CLI_ARGS}}"]
@@ -140,3 +144,4 @@ tasks:
       - task: k8s:validate
       - task: web:test
       - task: web:check
+      - task: web:e2e

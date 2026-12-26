@@ -1,0 +1,226 @@
+/* Light, Obsidian-like layout. Colours and controls come from shadcn/ui (tailwind.css, components/ui). */
+:root {
+  /* Colours come from shadcn's neutral tokens (tailwind.css); these are layout-only. */
+  --side: oklch(0.975 0 0);
+  --ribbon: oklch(0.955 0 0);
+  --hover: oklch(0.94 0 0);
+  --faint: oklch(0.7 0 0);
+  /* One colour for maths that changes (substituted values, highlights). */
+  --math: #2563eb;
+  --note: 44rem;
+  --ribbon-w: 44px;
+  --explorer-w: 260px;
+  color-scheme: light;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--foreground);
+  background: var(--background);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--foreground); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--foreground); }
+.muted { color: var(--muted-foreground); }
+.folder-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: middle; }
+
+/* ---------- app shell: ribbon | explorer | workspace ---------- */
+.app { display: grid; grid-template-columns: var(--ribbon-w) var(--explorer-w) 1fr; min-height: 100vh; }
+.ribbon {
+  position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; align-items: center;
+  gap: 4px; padding: 10px 0; background: var(--ribbon); border-right: 1px solid var(--border);
+}
+.ribbon a, .explorer a, .tag, .note-title a { text-decoration: none; }
+.ribbon-btn { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; color: var(--muted-foreground); }
+.ribbon-btn:hover { background: var(--hover); color: var(--foreground); text-decoration: none; }
+.ribbon-btn[aria-current="page"] { color: var(--foreground); background: var(--hover); }
+.ribbon-btn svg, .menu-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.explorer {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 12px 8px 24px;
+  background: var(--side); border-right: 1px solid var(--border); font-size: 0.9rem;
+}
+.vault-name { display: block; padding: 4px 8px 10px; font-weight: 600; color: var(--foreground); }
+.folder summary {
+  display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 6px;
+  cursor: pointer; color: var(--foreground); font-weight: 500; list-style: none; user-select: none;
+}
+.folder summary::-webkit-details-marker { display: none; }
+.folder summary::before { content: "›"; display: inline-block; width: 10px; color: var(--faint); transition: transform 0.1s; }
+.folder[open] summary::before { transform: rotate(90deg); }
+.folder summary:hover { background: var(--hover); }
+.folder ul { list-style: none; margin: 0 0 6px 13px; padding: 0 0 0 10px; border-left: 1px solid var(--border); }
+.folder li a { display: block; padding: 2px 8px; border-radius: 6px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folder li a:hover { background: var(--hover); color: var(--foreground); text-decoration: none; }
+.folder li a[aria-current="page"] { background: var(--hover); color: var(--foreground); font-weight: 500; }
+
+.workspace { min-width: 0; }
+.mobile-bar { display: none; }
+.main { padding: 40px 32px 96px; }
+.main.wide { padding: 0; height: 100vh; }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .ribbon { position: fixed; z-index: 30; left: 0; transform: translateX(-100%); transition: transform 0.15s; }
+  .explorer {
+    position: fixed; z-index: 30; left: var(--ribbon-w); width: min(var(--explorer-w), 80vw);
+    transform: translateX(calc(-100% - var(--ribbon-w))); transition: transform 0.15s;
+  }
+  .explorer-open .ribbon, .explorer-open .explorer { transform: none; box-shadow: 4px 0 16px rgb(0 0 0 / 0.08); }
+  .mobile-bar {
+    display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 20; height: 44px; padding: 0 8px;
+    background: var(--background); border-bottom: 1px solid var(--border); font-weight: 500; font-size: 0.95rem;
+  }
+  .menu-btn { display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: none; color: var(--foreground); border-radius: 6px; }
+  .main { padding: 24px 16px 80px; }
+  .main.wide { height: calc(100vh - 44px); }
+}
+
+/* ---------- notes ---------- */
+.note { max-width: var(--note); margin: 0 auto; }
+.note-title { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; font-weight: 700; }
+.lead { color: var(--muted-foreground); font-size: 1.05rem; }
+.note h2 { font-size: 1.35rem; margin: 2.2rem 0 0.6rem; }
+.note h3 { font-size: 1.1rem; }
+.index { padding-left: 1.2rem; }
+.index li { margin: 0.2rem 0; }
+
+.properties { margin: 0 0 16px; padding: 8px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+.properties div { display: grid; grid-template-columns: 9rem 1fr; gap: 8px; padding: 3px 0; }
+.properties dt { color: var(--muted-foreground); }
+.properties dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tag { padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.85rem; text-decoration: none; }
+.tag:hover { background: var(--hover); }
+
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.prose table { border-collapse: collapse; margin: 0.6rem 0; }
+.prose th, .prose td { border: 1px solid var(--border); padding: 4px 12px; }
+.prose th { background: var(--side); font-weight: 600; }
+.prose blockquote:not(.callout) { margin: 1rem 0; padding: 0 1rem; border-left: 3px solid var(--border); color: var(--muted-foreground); }
+.wikilink { text-decoration-style: dotted; text-decoration-color: var(--muted-foreground); }
+.note-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.95rem; }
+.note-footer h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); margin: 1.2rem 0 0.4rem; }
+.note-footer ul { margin: 0; padding-left: 1.2rem; }
+
+/* ---------- callouts (Obsidian style: tinted block, coloured title) ---------- */
+.callout {
+  --c: 64 64 64;
+  margin: 1.2rem 0; padding: 10px 14px; border-radius: 6px;
+  background: rgb(var(--c) / 0.06); border-left: 3px solid rgb(var(--c) / 0.8);
+}
+.callout > :last-child { margin-bottom: 0; }
+.callout > p:nth-child(2) { margin-top: 0.3rem; }
+.callout-title { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin: 0; color: rgb(var(--c)); }
+.callout-label { font-weight: 600; }
+.callout-name { font-style: normal; font-weight: 600; color: var(--foreground); }
+details.callout > summary { cursor: pointer; }
+.callout-definition { --c: 8 109 221; }
+.callout-theorem, .callout-property { --c: 64 64 64; }
+.callout-proof { --c: 107 114 128; }
+.callout-example, .callout-tip { --c: 8 145 98; }
+.callout-warning { --c: 220 38 38; }
+.callout-intuition, .callout-note { --c: 217 119 6; }
+
+/* ---------- exercises (buttons/inputs are shadcn classes) ---------- */
+.exercise { margin: 1.4rem 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; }
+.exercise > p:first-child { margin-top: 0; }
+.feedback { margin: 6px 0 0; font-size: 0.9rem; font-weight: 500; min-height: 1.5em; }
+.feedback.ok { color: var(--success); }
+.feedback.ko { color: var(--destructive); }
+.explanation { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+
+/* ---------- widgets ---------- */
+.widget { margin: 1.6rem 0; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); }
+.widget .MafsView {
+  --mafs-bg: #ffffff;
+  --mafs-fg: #222222;
+  --mafs-line-color: #e4e4e4;
+  --grid-line-subdivision-color: #f4f4f4;
+  --mafs-origin-color: #a3a3a3;
+  border-radius: 4px;
+}
+.widget .MafsView text { paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.widget-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; margin-bottom: 10px; }
+.slider { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 9rem; }
+.slider-head { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted-foreground); }
+.slider-head output { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--muted-foreground); }
+.readouts { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; margin-top: 10px; font-size: 0.95rem; }
+.readouts .secant { color: #c2410c; }
+.readouts .tangent { color: #15803d; }
+.canvas-3d { height: 340px; border-radius: 4px; overflow: hidden; touch-action: pan-y; }
+
+/* ---------- graph view: fills the workspace ---------- */
+.graph-view { position: relative; height: 100%; background: var(--background); }
+.knowledge-graph, .graph-canvas { position: absolute; inset: 0; }
+.graph-overlay {
+  position: absolute; top: 16px; left: 20px; max-width: 22rem; pointer-events: none;
+  background: rgb(255 255 255 / 0.85); border-radius: 6px; padding: 4px 6px;
+}
+.graph-overlay h1 { font-size: 1.1rem; margin: 0; }
+.graph-overlay p { font-size: 0.85rem; margin: 4px 0 8px; }
+.graph-search {
+  position: absolute; top: 16px; right: 20px; z-index: 2; width: min(16rem, 45vw); background: var(--background);
+}
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--muted-foreground); }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.edge-sample { display: inline-block; width: 22px; border-top: 2px solid #9ca3af; }
+.edge-sample.mention { border-top: 1px solid #d4d4d8; }
+@media (max-width: 860px) {
+  .graph-overlay { top: 10px; left: 10px; right: 10px; max-width: none; }
+  .graph-overlay p { display: none; }
+  .graph-search { top: auto; bottom: 12px; right: 12px; left: 12px; width: auto; }
+}
+
+/* ---------- formula morphing + function machine ---------- */
+/* No clipping: substituted values fly in from the machine above the formula. */
+.morph-tex { position: relative; z-index: 4; overflow: visible; }
+/* Same formatting context for the formula and its ghost, so they align exactly. */
+.morph-current, .morph-ghost { display: flow-root; }
+.prose .morph-tex .katex-display { overflow: visible; }
+.morph-tex .enclosing { display: inline-block; }
+.morph-ghost { position: absolute; inset: 0; pointer-events: none; }
+.morph-tex .katex-display { margin: 0.4em 0; }
+.morph-tex .hl, .morph-tex .sub { color: var(--math); }
+.morph-tex .hl { animation: pulse 1.2s ease-in-out 2; }
+.morph-tex .res { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 40% { color: var(--math); } }
+@keyframes pulse { 50% { color: var(--foreground); } }
+
+.machine-track { position: relative; height: 96px; margin: 8px 0 6px; }
+.machine-track::before {
+  content: ""; position: absolute; left: 6%; right: 6%; top: 50%; border-top: 1px dashed var(--border);
+}
+/* The box is opaque (the track line stops at it); its name sits on the top border like a tab. */
+.machine-box {
+  position: absolute; left: 50%; top: 50%; width: 104px; height: 64px; transform: translate(-50%, -50%);
+  border: 1.5px solid var(--foreground); border-radius: 10px; background: var(--background); z-index: 2;
+  transition: box-shadow 0.3s;
+}
+.machine-box > .tex {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%, -55%);
+  padding: 0 6px; background: var(--background); font-size: 1.1rem; line-height: 1;
+}
+.machine-box.busy { box-shadow: 0 0 0 4px var(--hover); }
+.machine-chip {
+  position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 3;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; height: 30px; min-width: 30px; padding: 0 10px; line-height: 1;
+  font-weight: 600; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--foreground); border-radius: 999px; background: var(--background); color: var(--foreground);
+  transition: left 0.9s cubic-bezier(0.45, 0, 0.25, 1), opacity 0.4s;
+}
+.machine-chip .katex { line-height: 1; font-size: 1.05em; }
+.machine-input.at-left { left: 10%; }
+.machine-input.at-inside { left: 50%; animation: pop 0.35s ease-out; }
+.machine-input.at-gone { left: 50%; opacity: 0; }
+.machine-output { left: 90%; background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); animation: exit 0.9s cubic-bezier(0.45, 0, 0.25, 1); }
+@keyframes pop { from { transform: translate(-50%, -50%) scale(0.6); } }
+@keyframes exit { from { left: 50%; opacity: 0; } 30% { opacity: 1; } }
+.machine-caption { min-height: 3.2em; margin: 0 0 4px; text-align: center; color: var(--muted-foreground); }
+.machine-controls { justify-content: center; margin: 0; }
+.machine-progress { font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .machine-chip { transition: none; animation: none; }
+  .morph-tex .hl, .morph-tex .res { animation: none; }
+}

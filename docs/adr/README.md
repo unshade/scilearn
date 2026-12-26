@@ -15,4 +15,6 @@
 | [0011](0011-hardened-images-and-pods.md) | Hardened images and pods |
 | [0012](0012-branching-and-releases.md) | Branching, conventional commits, releases |
 | [0013](0013-deploy-assets-and-environments.md) | Deploy assets here vs. the homelab repo |
+| [0014](0014-ui-components-shadcn.md) | UI components: shadcn/ui on Tailwind v4, neutral |
+| [0015](0015-frontend-architecture.md) | Frontend architecture: reusable layers |
 | [0017](0017-license.md) | License: AGPL-3.0-or-later for code and content |

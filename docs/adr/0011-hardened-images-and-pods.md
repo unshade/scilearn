@@ -6,6 +6,10 @@ Status: Accepted
 **Images**
 - Runtime bases are distroless and run as the numeric non-root user `65532`: `static-debian12:nonroot` for both images: the Go API (static binary, `-trimpath -ldflags "-s -w"`) and the web image, which is the static Astro build served by the [static-web-server](https://static-web-server.net) binary (Rust, static) copied from its pinned image. No shell, no package manager (verified: `docker run --entrypoint /bin/sh` fails).
 - Every base image (including `postgres`) is pinned by **digest**; Dependabot (`docker` ecosystem) proposes updates. The web build stage runs on `node:22-bookworm-slim`; nothing from Node reaches the runtime image.
+- Caching (`web/sws.toml`): pages and `graph.json` are `Cache-Control: no-cache` (revalidated with
+  ETag/Last-Modified, cheap 304s) so a deploy shows at once; only content-hashed `/_astro/*`
+  assets are `immutable` for a year. static-web-server's built-in cache headers are disabled
+  because they give HTML `max-age=86400` (browsers then show day-old pages).
 - `.dockerignore` keeps `node_modules`, `dist`, `.astro` and coverage out of the build context.
 - Images are built for `linux/amd64` and `linux/arm64`, pushed with SBOM and max provenance, scanned with Trivy (fixable HIGH/CRITICAL fail the build, before the push) and signed keyless with cosign by digest.
 

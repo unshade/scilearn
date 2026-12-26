@@ -6,8 +6,8 @@ const t = useTranslations(defaultLocale);
 ---
 
 <Base title={t("notFound.title")}>
-  <section class="hero">
-    <h1>{t("notFound.title")}</h1>
-    <a class="button" href={`/${defaultLocale}/`}>{t("notFound.back")}</a>
-  </section>
+  <article class="note">
+    <h1 class="note-title">{t("notFound.title")}</h1>
+    <p><a href={`/${defaultLocale}/`}>{t("notFound.back")}</a></p>
+  </article>
 </Base>
