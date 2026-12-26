@@ -37,6 +37,9 @@ Before finishing: `web:test`, `web:check`, and for Go changes `generate`, `lint`
 - Tests: `Test<Unit>` + `t.Run` per case, testify, external `_test` packages; integration tests `//go:build integration`, `TestIntegration…`, testcontainers Postgres.
 - Schema only through goose migrations in `internal/database/migrations`. Logging: `log/slog` only, injected.
 
+## License (ADR 0017)
+- AGPL-3.0-or-later for code and course content; contributions under the same terms. Only add dependencies with AGPL-compatible licenses (MIT, BSD, Apache-2.0, ISC, MPL-2.0, LGPL, GPL-3.0, AGPL-3.0); never copy code or texts whose license is unknown.
+
 ## Git, releases, deploy (ADR 0011–0013)
 - Never push to `main` once CI exists: branch, PR, squash-merge with a conventional-commit title.
 - Images distroless, non-root 65532, bases pinned by digest; pods keep the base security context.

@@ -1,6 +1,7 @@
 {
   "name": "scilearn-release",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "description": "Release tooling only (release-it + conventional commits). The apps live in api/ and web/.",
   "scripts": {
     "release": "release-it",
