@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { backlinksOf, buildGraph, dependentsOf, learningOrder, prerequisiteCycles, type ConceptMeta } from "./graph";
 import { layoutGraph } from "./layout";
 
-const c = (id: string, prerequisites: string[] = [], links: string[] = []): ConceptMeta => ({
-  id, title: id.toUpperCase(), summary: "", domain: "math", prerequisites, links,
+const c = (id: string, prerequisites: string[] = [], links: string[] = [], level = 0): ConceptMeta => ({
+  id, title: id.toUpperCase(), summary: "", domain: "math", level, prerequisites, links,
 });
 
 describe("buildGraph", () => {
@@ -29,6 +29,19 @@ describe("buildGraph", () => {
     const { errors } = buildGraph([c("a", ["c"]), c("b", ["a"]), c("c", ["b"])]);
 
     expect(errors).toEqual(["prerequisite cycle: a -> c -> b -> a"]);
+  });
+});
+
+describe("levels", () => {
+  it("a prerequisite cannot be harder than the concept", () => {
+    const { errors } = buildGraph([c("hard", [], [], 3), c("easy", ["hard"], [], 1)]);
+
+    expect(errors).toEqual(['easy: prerequisite "hard" is level 3, above this concept\'s level 1']);
+  });
+  it("learning order puts lower levels first", () => {
+    const order = learningOrder([c("z", [], [], 0), c("a", [], [], 2), c("m", [], [], 0)]).map((x) => x.id);
+
+    expect(order).toEqual(["m", "z", "a"]);
   });
 });
 

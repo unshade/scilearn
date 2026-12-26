@@ -2,14 +2,14 @@ import { expect, test } from "./fixtures";
 
 test.describe("concept page", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/fr/concepts/derivee/");
+    await page.goto("/fr/concepts/transformee-de-fourier/");
   });
 
-  test("shows title, properties and prerequisites as links", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 1, name: "Dérivée" })).toBeVisible();
+  test("shows title and properties", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1, name: "Transformée de Fourier" })).toBeVisible();
     const props = page.locator(".properties");
     await expect(props).toContainText("Mathématiques");
-    await expect(props.getByRole("link")).toHaveText(["Fonction", "Limite"]);
+    await expect(props.locator(".level-badge")).toHaveText("Niveau 5");
   });
 
   test("renders math at build time, inline and display", async ({ page }) => {
@@ -20,24 +20,15 @@ test.describe("concept page", () => {
 
   test("renders Obsidian callouts with localized labels; proofs fold", async ({ page }) => {
     await expect(page.locator(".callout-definition .callout-label")).toHaveText("Définition");
-    await expect(page.locator(".callout-theorem .callout-label")).toHaveText("Théorème");
-    const proof = page.locator("details.callout-proof");
+    await expect(page.locator(".callout-theorem .callout-label").first()).toHaveText("Théorème");
+    const proof = page.locator("details.callout-proof").first();
     await expect(proof).not.toHaveAttribute("open");
     await proof.locator("summary").click();
-    await expect(proof.locator(".katex-display")).toBeVisible();
+    await expect(proof.locator(".katex-display").first()).toBeVisible();
   });
 
-  test("wikilinks lead to the linked concept", async ({ page }) => {
-    await page.locator(".prose a.wikilink", { hasText: "Vitesse" }).click();
-
-    await expect(page).toHaveURL(/\/fr\/concepts\/vitesse\/$/);
-  });
-
-  test("footer lists dependents and links to the graph", async ({ page }) => {
-    const footer = page.locator(".note-footer");
-    await expect(footer.getByRole("link", { name: "Vitesse" })).toBeVisible();
-
-    await footer.getByRole("link", { name: /Voir dans le graphe/ }).click();
-    await expect(page).toHaveURL(/\/fr\/graph\/\?focus=derivee$/);
+  test("footer links to the graph", async ({ page }) => {
+    await page.locator(".note-footer").getByRole("link", { name: /Voir dans le graphe/ }).click();
+    await expect(page).toHaveURL(/\/fr\/graph\/\?focus=transformee-de-fourier$/);
   });
 });

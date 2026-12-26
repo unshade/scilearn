@@ -1,0 +1,147 @@
+---
+title: Série de Fourier
+summary: Un signal qui se répète ne contient que des fréquences entières ; on le refait exactement avec des cercles qui tournent.
+domain: math
+level: 5
+tags: [analyse, signal, ondes]
+prerequisites: [transformee-de-fourier]
+# Postponed after v1 (see docs/TODO.md): not rendered while draft.
+draft: true
+---
+
+La [[transformee-de-fourier|transformée de Fourier]] lit la recette de n'importe quel signal. Mais
+beaucoup de signaux **se répètent** : une note tenue, le battement d'un cœur, un dessin qu'on
+retrace sans fin. Pour eux, la recette devient beaucoup plus simple : une **liste** de fréquences
+entières, et avec elle on peut **refaire** le signal, ou un dessin, avec des cercles qui tournent.
+
+## Voir
+
+### 1. Un signal qui se répète
+
+Ce signal recommence à l'identique chaque seconde (on a caché sa formule). C'est la machine à
+enrouler de la transformée. Allongez la **durée d'observation** : les bosses deviennent des traits
+fins, et ils ne tombent **que sur des vitesses entières**.
+
+import WindingMachine from "../../../widgets/WindingMachine";
+
+<WindingMachine client:visible expr="cos(2pi t) + 0.8cos(4pi t) + 0.5cos(6pi t)" hideFormula freq={1} duration={1} maxDuration={8} maxFreq={5} />
+
+### 2. Pourquoi seulement des vitesses entières ?
+
+Enroulons le signal pendant plusieurs secondes. Chaque seconde, le signal recommence pareil :
+le stylo refait donc **le même dessin**. Mais pendant cette seconde, le disque a fait $\xi$ tours :
+la nouvelle copie du dessin est **tournée** d'autant.
+
+- Si $\xi$ est un nombre **entier** (1, 2, 3…), le disque revient exactement à sa place après
+  chaque seconde : toutes les copies tombent l'une sur l'autre. Le centre ne bouge pas.
+- Sinon, chaque copie est tournée d'un morceau de tour par rapport à la précédente : les copies
+  se répartissent tout autour de l'origine et leurs centres s'annulent. Plus on regarde
+  longtemps, plus il y a de copies, et plus le centre se rapproche de 0.
+
+> [!simple]
+> Un signal qui se répète chaque seconde ne peut contenir que des ondes qui, elles aussi, se
+> répètent chaque seconde : 1 oscillation par seconde, 2, 3… jamais 2,5. Sa recette est une
+> **liste** : combien de chaque fréquence entière. Et cette liste suffit à le refaire.
+
+> [!analogy] Le motif sur le tourne-disque
+> Dessinez le même motif à chaque tour sur une feuille posée sur un tourne-disque. Si le disque
+> fait un nombre entier de tours entre deux motifs, ils se superposent : on voit un motif bien
+> net. Sinon, ils se décalent un peu à chaque fois et finissent par faire une rosace bien ronde,
+> centrée sur l'axe.
+
+### 3. Dessiner avec des cercles
+
+Un dessin fermé, c'est aussi un signal qui se répète : un point qui se déplace sur la feuille et
+revient au départ à chaque tour. On l'enroule à chaque vitesse entière ; chaque centre trouvé
+donne **un cercle** : sa taille est la distance du centre, sa vitesse est le nombre entier $k$.
+On accroche les cercles bout à bout, et le bout du dernier refait le dessin.
+
+Comme un dessin bouge dans deux directions (gauche-droite **et** haut-bas), il faut aussi des
+cercles qui tournent **dans l'autre sens** : ce sont les vitesses négatives ($k = -1$ : un tour
+par dessin, dans le sens des aiguilles d'une montre).
+
+import Epicycles from "../../../widgets/Epicycles";
+
+<Epicycles client:visible shape="heart" circles={6} />
+
+Avec peu de cercles, on obtient une esquisse ; en ajoutant les plus petits, le dessin devient
+exact.
+
+## La version abstraite
+
+> [!definition] Coefficients de Fourier
+> Pour un signal $f$ de période 1 (donc $f(t + 1) = f(t)$), le **coefficient** d'indice $k$ est le
+> centre du signal enroulé à $k$ tours par seconde, pendant une période :
+> $$
+> c_k = \int_0^1 f(t)\, e^{-2\pi i k t}\, \mathrm{d}t \qquad (k = \dots, -2, -1, 0, 1, 2, \dots)
+> $$
+> C'est la formule de la transformée, mais seulement aux vitesses entières et sur une seule
+> période, ce qui suffit puisque la suite est identique.
+
+> [!theorem] Série de Fourier
+> Si $f$ est de période 1 et raisonnablement régulier, il est égal à la somme de ses cercles :
+> $$
+> f(t) = \sum_{k=-\infty}^{+\infty} c_k\, e^{2\pi i k t}
+> $$
+> Chaque terme $c_k e^{2\pi i k t}$ est un cercle de rayon $|c_k|$ qui fait $k$ tours par période
+> ($k < 0$ : dans l'autre sens), parti à l'angle de $c_k$. Garder seulement les plus grands donne la
+> meilleure esquisse avec ce nombre de cercles.
+
+> [!property] Lien avec la transformée
+> Observé pendant $N$ périodes, un signal périodique enroulé à la vitesse $\xi$ a pour centre
+> $$
+> \frac{1}{N} \int_0^N f(t)\, e^{-2\pi i \xi t}\, \mathrm{d}t = \underbrace{\int_0^1 f(s)\, e^{-2\pi i \xi s}\, \mathrm{d}s}_{\text{une période}} \times \underbrace{\frac{1}{N}\sum_{n=0}^{N-1} e^{-2\pi i \xi n}}_{\text{les copies tournées}}
+> $$
+> La somme à droite vaut 1 si $\xi$ est entier, et tend vers 0 sinon quand $N$ grandit : le
+> spectre d'un signal périodique n'a que des traits, aux fréquences entières.
+
+> [!proof]- Pourquoi cette égalité
+> On coupe $[0, N]$ en $N$ périodes $[n, n+1]$ et on pose $t = n + s$ avec $s \in [0, 1]$. Comme
+> $f(n + s) = f(s)$ :
+> $$
+> \int_n^{n+1} f(t)\, e^{-2\pi i \xi t}\, \mathrm{d}t = e^{-2\pi i \xi n} \int_0^1 f(s)\, e^{-2\pi i \xi s}\, \mathrm{d}s
+> $$
+> Chaque période donne **la même copie**, tournée de $\xi n$ tours : c'est le facteur
+> $e^{-2\pi i \xi n}$. Si $\xi$ est entier, il vaut 1 et les copies se superposent. Sinon, la somme
+> de ces rotations est $\dfrac{1 - e^{-2\pi i \xi N}}{1 - e^{-2\pi i \xi}}$, bornée, et divisée par $N$
+> elle tend vers 0.
+
+> [!note] En pratique
+> L'ordinateur ne connaît que $N$ points du dessin. Il calcule les coefficients avec la
+> transformée discrète (la FFT) : c'est exactement ce que fait l'animation des cercles, avec 256
+> points.
+
+## Exercices
+
+<Quiz>
+  Un signal se répète exactement chaque seconde. Quelles fréquences peut-il contenir ?
+
+  <Choice>N'importe lesquelles</Choice>
+  <Choice correct>Seulement 0, 1, 2, 3… oscillations par seconde</Choice>
+  <Choice>Seulement 1 oscillation par seconde</Choice>
+
+  <Explanation>Seules les ondes qui se répètent, elles aussi, chaque seconde peuvent le composer : un nombre entier d'oscillations par seconde. Elles ne sont pas toutes présentes : la recette dit lesquelles et combien.</Explanation>
+</Quiz>
+
+<NumericAnswer answer={2} tolerance={0.01} unit="oscillations/s">
+  Un signal se répète toutes les **0,5 seconde**. Quelle est la plus petite fréquence non nulle qu'il
+  peut contenir ?
+
+  <Explanation>L'onde la plus lente qui se répète toutes les 0,5 s fait une oscillation en 0,5 s, soit $\tfrac{1}{0{,}5} = 2$ par seconde. Les suivantes sont 4, 6, 8…</Explanation>
+</NumericAnswer>
+
+<NumericAnswer answer={3} tolerance={0.1} unit="tours/s">
+  Avec la machine de la partie 1, quelle est la plus grande fréquence contenue dans le signal caché ?
+
+  <Explanation>En observant longtemps, on voit trois traits, à 1, 2 et 3. Le plus haut est à 1 : c'est l'onde la plus forte.</Explanation>
+</NumericAnswer>
+
+<Quiz>
+  Dans le dessin, un cercle a la vitesse $k = -2$. Que fait-il pendant un dessin complet ?
+
+  <Choice>Il ne tourne pas</Choice>
+  <Choice>2 tours dans le sens inverse des aiguilles d'une montre</Choice>
+  <Choice correct>2 tours dans le sens des aiguilles d'une montre</Choice>
+
+  <Explanation>$|k| = 2$ donne le nombre de tours, et le signe moins le sens : celui des aiguilles d'une montre.</Explanation>
+</Quiz>

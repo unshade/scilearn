@@ -4,6 +4,9 @@ import Choice from "../../../components/exercises/Choice.astro";
 import Explanation from "../../../components/exercises/Explanation.astro";
 import NumericAnswer from "../../../components/exercises/NumericAnswer.astro";
 import Quiz from "../../../components/exercises/Quiz.astro";
+import LevelBadge from "../../../components/LevelBadge.astro";
+import NumberLine from "../../../components/numberline/NumberLine";
+import Dots from "../../../components/objects/Dots";
 import Base from "../../../layouts/Base.astro";
 import { locales } from "../../../i18n/config";
 import { useTranslations } from "../../../i18n/ui";
@@ -30,8 +33,8 @@ const linkTo = (cid: string) => ({ href: `/${lang}/concepts/${cid}/`, title: byI
 const prerequisites = meta.prerequisites.map(linkTo);
 const next = dependentsOf(graph, id).map(linkTo);
 const backlinks = backlinksOf(graph, id).map(linkTo);
-// Exercise components are available in every concept without an import.
-const components = { Quiz, Choice, Explanation, NumericAnswer };
+// Exercises and static pictures are available in every concept without an import.
+const components = { Quiz, Choice, Explanation, NumericAnswer, Dots, NumberLine };
 ---
 
 <Base title={meta.title} description={meta.summary}>
@@ -41,6 +44,10 @@ const components = { Quiz, Choice, Explanation, NumericAnswer };
       <div>
         <dt>{t("concept.domain")}</dt>
         <dd><span class="folder-dot" style={`background:${domainColor(meta.domain)}`}></span> {t(`domain.${meta.domain}` as "domain.math")}</dd>
+      </div>
+      <div>
+        <dt>{t("concept.level")}</dt>
+        <dd><LevelBadge level={meta.level} /></dd>
       </div>
       <div>
         <dt>{t("concept.prerequisites")}</dt>

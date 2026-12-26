@@ -1,4 +1,5 @@
 ---
+import LevelBadge from "../../components/LevelBadge.astro";
 import Base from "../../layouts/Base.astro";
 import { locales } from "../../i18n/config";
 import { useTranslations } from "../../i18n/ui";
@@ -14,8 +15,12 @@ const t = useTranslations(lang);
 const { graph } = await loadConcepts(lang);
 const ordered = learningOrder(graph.nodes, new Intl.Collator(lang));
 const groups = domains
-  .map((d) => ({ ...d, concepts: ordered.filter((c) => c.domain === d.id) }))
-  .filter((g) => g.concepts.length > 0);
+  .map((d) => {
+    const concepts = ordered.filter((c) => c.domain === d.id);
+    const levels = [...new Set(concepts.map((c) => c.level))].map((level) => ({ level, concepts: concepts.filter((c) => c.level === level) }));
+    return { ...d, levels };
+  })
+  .filter((g) => g.levels.length > 0);
 ---
 
 <Base>
@@ -28,14 +33,19 @@ const groups = domains
       groups.map((g) => (
         <section>
           <h2><span class="folder-dot" style={`background:${domainColor(g.id)}`} /> {t(`domain.${g.id}` as const)}</h2>
-          <ul class="index">
-            {g.concepts.map((c) => (
-              <li>
-                <a href={`/${lang}/concepts/${c.id}/`}>{c.title}</a>
-                <span class="muted"> — {c.summary}</span>
-              </li>
-            ))}
-          </ul>
+          {g.levels.map((l) => (
+            <>
+              <h3><LevelBadge level={l.level} /></h3>
+              <ul class="index">
+                {l.concepts.map((c) => (
+                  <li>
+                    <a href={`/${lang}/concepts/${c.id}/`}>{c.title}</a>
+                    <span class="muted"> — {c.summary}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))}
         </section>
       ))
     }

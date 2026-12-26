@@ -66,3 +66,11 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 }
+
+/* Radix locks page scroll while a select is open by hiding the scrollbar and adding a margin:
+   the text rewraps, the page height changes and the widget jumps off screen. A dropdown does not
+   need the lock (it follows its trigger), so keep the page as it is. */
+html body[data-scroll-locked] {
+  overflow: visible !important;
+  margin-right: 0 !important;
+}

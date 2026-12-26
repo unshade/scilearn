@@ -17,19 +17,28 @@ test("the graph fills the workspace next to the sidebar", async ({ page }) => {
 test("search suggests every concept", async ({ page }) => {
   await page.goto("/fr/graph/");
 
-  await expect(page.locator("#concept-names option")).toHaveCount(7);
+  // The options are rendered once the graph island hydrates (slow under a full parallel run).
+  await expect(page.locator("#concept-names option")).toHaveCount(2, { timeout: 15_000 });
   const search = page.getByRole("combobox", { name: "Rechercher un concept…" });
-  await search.fill("Dérivée");
-  await expect(search).toHaveValue("Dérivée");
+  await search.fill("Addition");
+  await expect(search).toHaveValue("Addition");
 });
 
-test("graph.json exposes every concept and the prerequisite edges", async ({ request }) => {
+test("graph.json exposes every concept with its level", async ({ request }) => {
   const res = await request.get("/fr/graph.json");
   expect(res.ok()).toBe(true);
   const graph = await res.json();
 
-  expect(graph.nodes).toHaveLength(7);
-  expect(graph.edges).toContainEqual({ source: "derivee", target: "vitesse", kind: "prerequisite" });
-  // Links along an existing prerequisite are merged into it (mentions: see graph.test.ts).
+  expect(graph.nodes.map((n: { id: string }) => n.id).sort()).toEqual(["addition", "transformee-de-fourier"]);
+  expect(graph.nodes.find((n: { id: string }) => n.id === "addition").level).toBe(0);
+  // Edge building is unit-tested in graph.test.ts; here every edge must have a known kind.
   for (const e of graph.edges) expect(["prerequisite", "mention"]).toContain(e.kind);
+});
+
+test.describe("drafts", () => {
+  test.use({ allowedErrors: [/status of 404/] });
+  test("a draft concept is not published", async ({ page }) => {
+    const res = await page.goto("/fr/concepts/serie-de-fourier/");
+    expect(res?.status()).toBe(404);
+  });
 });

@@ -1,5 +1,5 @@
 ---
-// Obsidian-like left side: an icon ribbon (views) and a file explorer (concepts by domain).
+// Obsidian-like left side: an icon ribbon (views) and a file explorer: domain > level > concepts.
 import { useTranslations } from "../i18n/ui";
 import { loadConcepts } from "../lib/concepts";
 import { domains } from "../lib/domains";
@@ -11,8 +11,12 @@ const path = Astro.url.pathname;
 const { graph } = await loadConcepts(lang);
 const ordered = learningOrder(graph.nodes, new Intl.Collator(lang));
 const folders = domains
-  .map((d) => ({ id: d.id, color: d.color, concepts: ordered.filter((c) => c.domain === d.id) }))
-  .filter((f) => f.concepts.length > 0);
+  .map((d) => {
+    const concepts = ordered.filter((c) => c.domain === d.id);
+    const levels = [...new Set(concepts.map((c) => c.level))].map((level) => ({ level, concepts: concepts.filter((c) => c.level === level) }));
+    return { id: d.id, color: d.color, levels };
+  })
+  .filter((f) => f.levels.length > 0);
 const onGraph = path.startsWith(`/${lang}/graph`);
 ---
 
@@ -34,17 +38,31 @@ const onGraph = path.startsWith(`/${lang}/graph`);
           <span class="folder-dot" style={`background:${f.color}`} />
           {t(`domain.${f.id}` as "domain.math")}
         </summary>
-        <ul>
-          {f.concepts.map((c) => {
-            const href = `/${lang}/concepts/${c.id}/`;
-            return (
-              <li>
-                <a href={href} aria-current={path === href ? "page" : undefined}>{c.title}</a>
-              </li>
-            );
-          })}
-        </ul>
+        <div class="folder-body">
+          {f.levels.map((l) => (
+            <details class="folder level-folder" open>
+              <summary>
+                {t("level.label").replace("{n}", String(l.level))}
+              </summary>
+              <ul>
+                {l.concepts.map((c) => {
+                  const href = `/${lang}/concepts/${c.id}/`;
+                  return (
+                    <li>
+                      <a href={href} aria-current={path === href ? "page" : undefined}>
+                        {c.title}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          ))}
+        </div>
       </details>
     ))
   }
+  <p class="source-link">
+    <a href="https://github.com/unshade/scilearn" rel="noopener noreferrer">{t("nav.source")}</a>{" · "}<a href="https://github.com/unshade/scilearn/blob/main/LICENSE" rel="noopener noreferrer" title={t("nav.licenseTitle")}>AGPL-3.0</a>
+  </p>
 </aside>
