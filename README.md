@@ -65,3 +65,12 @@ can be opened as a vault. The build fails on unknown links/prerequisites and pre
 
 Deployment: images `ghcr.io/unshade/scilearn-{api,web}` are released from `main`; environments
 live in the homelab repo (ADR 0013).
+
+## License
+Copyright (C) 2026 Noé Steiner.
+
+Everything in this repository — code **and** course content (texts, exercises, widgets) — is
+licensed under the **GNU Affero General Public License v3.0 or later** (`AGPL-3.0-or-later`), see
+[LICENSE](LICENSE) and ADR 0017. You may use, study, change and share it, including commercially,
+but anything you build on it must stay under the same license, and if you run a modified version
+for others over a network (e.g. host the site), you must offer them its complete source code.
